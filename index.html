@@ -1792,7 +1792,7 @@
         <div id="view-ytcc" style="display:none;">
           <div class="sub-tabs" id="ytcc-subtabs">
             <button type="button" class="sub-tab active" data-ytab="LIVING"><i class="fa-solid fa-bed"></i> 1. Vệ sinh Khu ở ĐT & Môi trường</button>
-            <button type="button" class="sub-tab" data-ytab="FOOD"><i class="fa-solid fa-utensils"></i> 2. An toàn Thực phẩm & Lưu mẫu 3 bước</button>
+            <button type="button" class="sub-tab" data-ytab="FOOD"><i class="fa-solid fa-utensils"></i> 2. ATTP, Lưu mẫu 3 bước &amp; Trực thăm nuôi</button>
             <button type="button" class="sub-tab" data-ytab="VACCINE"><i class="fa-solid fa-syringe"></i> 3. Tiêm chủng Trẻ em & Vắc xin</button>
             <button type="button" class="sub-tab" data-ytab="SPRAY"><i class="fa-solid fa-spray-can-sparkles"></i> 4. Phun thuốc muỗi & Khử khuẩn</button>
             <button type="button" class="sub-tab" data-ytab="DISEASE"><i class="fa-solid fa-virus-covid"></i> 5. Ca bệnh truyền nhiễm & Tẩy giun/TT</button>
@@ -1848,8 +1848,14 @@
 
           <div id="ytcc-panel-FOOD" class="card" style="display:none; border:1.5px solid #99f6e4;">
             <div class="card-header">
-              <h2><i class="fa-solid fa-utensils"></i> Kiểm Tra An Toàn Thực Phẩm & Lưu Mẫu Thức Ăn 3 Bước (<span class="cur-fac-text"></span>)</h2>
+              <h2><i class="fa-solid fa-utensils"></i> An Toàn Thực Phẩm, Lưu Mẫu 3 Bước &amp; Trực Thăm Nuôi (<span class="cur-fac-text"></span>)</h2>
             </div>
+
+            <div class="sub-tabs" id="food-submode-tabs" style="margin-bottom:14px;">
+              <button type="button" class="sub-tab active" data-fmode="MEAL3B"><i class="fa-solid fa-kitchen-set"></i> Kiểm thực 3 bước &amp; Lưu mẫu 24h (Bếp ăn)</button>
+              <button type="button" class="sub-tab" data-fmode="VISIT_DUTY"><i class="fa-solid fa-people-arrows"></i> Trực thăm nuôi &amp; Kiểm soát ATTP thực phẩm mang vào</button>
+            </div>
+
             <form id="ytcc-food-form">
               <div class="form-row-4">
                 <div class="form-group">
@@ -1899,6 +1905,76 @@
                 <textarea id="yf-details" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13px; min-height:60px;" placeholder="Ghi rõ tên các món ăn trong bữa & kết quả kiểm tra 3 bước..." required></textarea>
               </div>
               <button type="submit" class="btn-primary" style="max-width:360px; background:linear-gradient(135deg, #0d9488, #0284c7);"><i class="fa-solid fa-floppy-disk"></i> Lưu Sổ Kiểm Thực 3 Bước & Lưu Mẫu</button>
+            </form>
+
+            <form id="ytcc-visit-food-form" style="display:none; background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px; padding:14px;">
+              <div style="font-size:13px; font-weight:800; color:#0f766e; margin-bottom:10px;">
+                <i class="fa-solid fa-shield-halved"></i> Giám Sát Trực Thăm Nuôi &amp; Kiểm Tra An Toàn Thực Phẩm Thân Nhân Mang Vào
+              </div>
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label>Ca trực thăm nuôi *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-clock"></i>
+                    <select id="yvf-shift">
+                      <option value="Ca Sáng (07h00 – 11h00)">Ca Sáng (07h00 – 11h00)</option>
+                      <option value="Ca Chiều (13h00 – 17h00)">Ca Chiều (13h00 – 17h00)</option>
+                      <option value="Cả ngày (Thứ 7 / CN / Lễ)">Cả ngày (Thứ 7 / CN / Lễ)</option>
+                      <option value="Ngoài giờ">Ngoài giờ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Đối tượng được thăm nuôi</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-user-check"></i>
+                    <select id="yvf-patient-select">
+                      <option value="">-- Chọn đối tượng (hoặc ghi chung nhiều ĐT bên dưới) --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Họ tên thân nhân thăm nuôi &amp; Quan hệ / SĐT *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-users-line"></i>
+                    <input type="text" id="yvf-visitor" placeholder="VD: Bà Nguyễn Thị B (Mẹ ruột) - 0907..." required />
+                  </div>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Thực phẩm / Đồ uống / Quà thân nhân mang vào *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <input type="text" id="yvf-food-items" placeholder="VD: Cháo thịt bằm, cam sành, sữa hộp Vinamilk (còn HSD)..." required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Đánh giá &amp; Xử lý ATTP thăm nuôi *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <select id="yvf-result">
+                      <option value="Đạt ATTP — Cho phép mang vào sử dụng">Đạt ATTP — Cho phép mang vào sử dụng</option>
+                      <option value="Đạt có lưu ý — Cần giám sát ĐT khi ăn">Đạt có lưu ý — Cần giám sát ĐT khi ăn</option>
+                      <option value="Không đạt — Từ chối / Không cho mang vào">Không đạt — Từ chối / Không cho mang vào</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tích chọn nhanh nội dung kiểm tra ATTP khi trực thăm nuôi:</label>
+                <div class="chip-select-group" data-target="yvf-details">
+                  <span class="tech-chip" data-text="Thực phẩm chín kỹ, mùi vị bình thường, bao bì nguyên vẹn, còn hạn sử dụng.">+ Thực phẩm chín, còn HSD</span>
+                  <span class="tech-chip" data-text="Trái cây / bánh sữa có nguồn gốc rõ ràng, đã hướng dẫn rửa sạch trước khi dùng.">+ Trái cây, sữa rõ nguồn gốc</span>
+                  <span class="tech-chip" data-text="Đã nhắc nhở thân nhân và khu ở KHÔNG lưu giữ thức ăn thừa qua đêm gây ôi thiu.">+ Không lưu thức ăn qua đêm</span>
+                  <span class="tech-chip" data-text="Đã bàn giao Điều dưỡng / nhân viên khu ở theo dõi đối tượng ăn uống (tránh sặc, hóc, dị ứng).">+ Bàn giao ĐD giám sát khi ăn</span>
+                  <span class="tech-chip" data-text="Từ chối / Không cho mang vào thực phẩm ôi thiu, hết hạn sử dụng hoặc thức ăn nguy cơ mất ATTP.">+ Từ chối thực phẩm không đạt</span>
+                </div>
+                <textarea id="yvf-details" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13px; min-height:60px;" placeholder="Ghi nhận chi tiết kiểm tra cảm quan, hạn dùng, nhắc nhở thân nhân &amp; khu ở..." required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="max-width:380px; background:linear-gradient(135deg, #0f766e, #0284c7);">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu Sổ Trực Thăm Nuôi &amp; ATTP
+              </button>
             </form>
           </div>
 
@@ -2048,7 +2124,8 @@
                 <select id="filter-ytcc-type" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px;">
                   <option value="ALL">Tất cả hoạt động YTCC</option>
                   <option value="Vệ sinh Khu ở & Nước">1. Vệ sinh Khu ở & Nước</option>
-                  <option value="ATTP & Lưu mẫu 3 bước">2. ATTP & Lưu mẫu 3 bước</option>
+                  <option value="ATTP & Lưu mẫu 3 bước">2a. ATTP & Lưu mẫu 3 bước</option>
+                  <option value="ATTP - Trực thăm nuôi">2b. ATTP - Trực thăm nuôi</option>
                   <option value="Tiêm chủng Trẻ em & VX">3. Tiêm chủng Trẻ em & VX</option>
                   <option value="Phun muỗi & Khử khuẩn">4. Phun muỗi & Khử khuẩn</option>
                   <option value="Dịch bệnh / Tẩy giun / TT">5. Dịch bệnh / Tẩy giun / TT</option>
@@ -2558,9 +2635,9 @@
     .p4-perm-lock { background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; padding:10px 14px; border-radius:11px; font-size:12.5px; margin-bottom:12px; }
     .p4-pull-banner { background:#ecfdf5; border:1.5px solid #34d399; color:#065f46; padding:11px 14px; border-radius:12px; margin-bottom:12px; display:none; }
     @media print {
-      body * { visibility: hidden !important; }
-      #p4-print-area, #p4-print-area * { visibility: visible !important; }
-      #p4-print-area { position:absolute; left:0; top:0; width:100%; background:#fff; padding:10px; }
+      body.p4-printing * { visibility: hidden !important; }
+      body.p4-printing #p4-print-area, body.p4-printing #p4-print-area * { visibility: visible !important; }
+      body.p4-printing #p4-print-area { position:absolute; left:0; top:0; width:100%; background:#fff; padding:10px; }
     }
   </style>
 
@@ -2960,6 +3037,13 @@
                     <span style="font-size:12.5px; color:#64748b;">phút / lượt</span>
                   </div>
                 </div>
+                <div style="background:#fff; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
+                  <label style="display:block; font-size:12.5px; font-weight:700; color:#1e293b; margin-bottom:6px;">Ngày công Hành chính 8h (07:00 – 17:00)</label>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <input type="number" id="norm-admin-8h" min="0" step="10" value="480" style="width:110px; padding:6px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; color:#0f172a;" />
+                    <span style="font-size:12.5px; color:#64748b;">phút / công 8h</span>
+                  </div>
+                </div>
                 <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
                   <label style="display:block; font-size:12.5px; font-weight:700; color:#1e293b; margin-bottom:6px;">Khám bệnh &amp; Kê đơn ICD-10</label>
                   <div style="display:flex; align-items:center; gap:8px;">
@@ -2997,6 +3081,7 @@
                 </div>
                 <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
                   <label style="display:block; font-size:12.5px; font-weight:700; color:#1e293b; margin-bottom:6px;">Tiếp nhận / Rước đối tượng xuất viện về lại TT</label>
+
                   <div style="display:flex; align-items:center; gap:8px;">
                     <input type="number" id="norm-discharge-pickup" min="0" step="5" value="45" style="width:110px; padding:6px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; color:#0f172a;" />
                     <span style="font-size:12.5px; color:#64748b;">phút / lượt</span>
@@ -3012,6 +3097,82 @@
               </div>
             </div>
 
+            <!-- KHỐI CHẤM CÔNG HÀNH CHÍNH 8H/NGÀY -->
+            <div id="admin-attendance-card" style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                  <strong style="font-size:13.5px; color:#166534;"><i class="fa-solid fa-user-clock"></i> Chấm Công Làm Việc Hành Chính 8 Giờ / Ngày (Tính giờ chuyên môn hưởng Phụ cấp 70%)</strong>
+                  <div style="font-size:12px; color:#15803d; margin-top:2px;" id="aa-role-hint">
+                    Dành cho viên chức làm giờ hành chính (8h/ngày = 480 phút). Không trùng lặp với tua trực 24/24.
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btn-quick-self-8h" class="btn-sm btn-success" style="padding:7px 12px;">
+                    <i class="fa-solid fa-fingerprint"></i> Chấm Công 8h Hôm Nay (1 Chạm)
+                  </button>
+                  <button type="button" id="btn-toggle-admin-att-list" class="btn-sm btn-outline" style="padding:7px 12px;">
+                    <i class="fa-solid fa-list-check"></i> Xem Nhật Ký Chấm Công HC (<span id="aa-count-badge">0</span>)
+                  </button>
+                </div>
+              </div>
+
+              <form id="admin-attendance-form">
+                <div class="form-row-4" style="align-items:end;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Viên chức chấm công *</label>
+                    <div class="input-wrap">
+                      <i class="fa-solid fa-user-doctor"></i>
+                      <select id="aa-staff-select" required></select>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Ngày làm việc *</label>
+                    <div class="input-wrap">
+                      <i class="fa-regular fa-calendar-days"></i>
+                      <input type="date" id="aa-work-date" required />
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Mức chấm công hành chính *</label>
+                    <div class="input-wrap">
+                      <i class="fa-solid fa-hourglass-half"></i>
+                      <select id="aa-work-unit">
+                        <option value="1">Cả ngày Hành chính 8h (1.0 công = 480 phút)</option>
+                        <option value="0.5">Nửa ngày Hành chính 4h (0.5 công = 240 phút)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Nội dung công việc chuyên môn</label>
+                    <div style="display:flex; gap:6px;">
+                      <input type="text" id="aa-task-note" placeholder="VD: Khám, Dược, YTCC, quản lý hồ sơ hành chính..." style="flex:1; padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:12.5px;" />
+                      <button type="submit" class="btn-sm btn-teal" style="padding:9px 14px; white-space:nowrap;">
+                        <i class="fa-solid fa-check"></i> Lưu Công 8h
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <div id="admin-att-list-wrap" style="display:none; margin-top:12px; background:#fff; border:1px solid #bbf7d0; border-radius:10px; overflow-x:auto; max-height:280px;">
+                <table style="font-size:12px;">
+                  <thead>
+                    <tr>
+                      <th>Ngày làm việc</th>
+                      <th>Họ và tên viên chức</th>
+                      <th>Cơ sở</th>
+                      <th>Mức công HC</th>
+                      <th>Quy đổi giờ</th>
+                      <th>Nội dung công việc</th>
+                      <th>Người ghi nhận</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-att-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
             <div style="overflow-x:auto;">
               <table id="allowance-70-table" style="border:1.5px solid #cbd5e1;">
                 <thead>
@@ -3019,8 +3180,8 @@
                     <th rowspan="2" style="text-align:center; vertical-align:middle; border:1px solid #cbd5e1; width:42px;">STT</th>
                     <th rowspan="2" style="vertical-align:middle; border:1px solid #cbd5e1; min-width:165px;">Họ và tên viên chức</th>
                     <th rowspan="2" style="vertical-align:middle; border:1px solid #cbd5e1; min-width:135px;">Chức danh / Cơ sở</th>
-                    <th colspan="7" style="text-align:center; background:#fef08a; color:#854d0e; border:1.5px solid #eab308; font-size:13px;">
-                      <i class="fa-solid fa-sun"></i> KHUNG GIỜ 07H00 – 17H00 (CA NGÀY / HÀNH CHÍNH)
+                    <th colspan="8" style="text-align:center; background:#fef08a; color:#854d0e; border:1.5px solid #eab308; font-size:13px;">
+                      <i class="fa-solid fa-sun"></i> KHUNG GIỜ 07H00 – 17H00 (CA NGÀY / HÀNH CHÍNH 8H)
                     </th>
                     <th colspan="7" style="text-align:center; background:#bfdbfe; color:#1e3a8a; border:1.5px solid #3b82f6; font-size:13px;">
                       <i class="fa-solid fa-moon"></i> KHUNG GIỜ 17H00 – 07H00 HÔM SAU (CA ĐÊM / NGOÀI GIỜ)
@@ -3030,6 +3191,7 @@
                   </tr>
                   <tr>
                     <th style="text-align:center; background:#fefce8; border:1px solid #fde047; font-size:11.5px;">Trực<br>ngày</th>
+                    <th style="text-align:center; background:#fefce8; border:1px solid #fde047; font-size:11.5px; color:#15803d;">Công HC<br>(8h)</th>
                     <th style="text-align:center; background:#fefce8; border:1px solid #fde047; font-size:11.5px;">Khám<br>ICD-10</th>
                     <th style="text-align:center; background:#fefce8; border:1px solid #fde047; font-size:11.5px;">CS ĐD &amp;<br>Y lệnh</th>
                     <th style="text-align:center; background:#fefce8; border:1px solid #fde047; font-size:11.5px;">VLTL -<br>PHCN</th>
@@ -3142,7 +3304,6 @@
             <div id="audit-log-list"></div>
           </div>
         </div>
-      </main>
     <!-- ================= TAB CUỐI: HỒ SƠ SỨC KHỎE ĐỐI TƯỢNG 4 CƠ SỞ ================= -->
         <div id="view-health-records" style="display:none;">
           <div class="card" style="border:1.5px solid #38bdf8; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
@@ -3273,6 +3434,7 @@
             </div>
           </div>
         </div>
+      </main>
 
         <!-- CỬA SỔ HỒ SƠ SỨC KHỎE ĐIỆN TỬ TOÀN DIỆN (CHUẨN TT 13/2025/TT-BYT & MẪU 01/BV-01) -->
         <div id="health-record-modal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
@@ -3436,6 +3598,7 @@ const ALL_ROLE_OPTIONS = [
 const DEFAULT_ALLOWANCE_NORMS = {
   shiftDay: 600,
   shiftNight: 840,
+  admin8h: 480,
   exam: 15,
   care: 12,
   rehab: 30,
@@ -3523,6 +3686,7 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
     let ytccLogsMap = {};
     let shiftHandoversMap = {};
     let approvalsMap = {};
+    let adminAttendanceMap = {};
     let currentRxList = [];
     let currentUser = null;
     let selectedQuickFac = "ALL";
@@ -3575,16 +3739,20 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
       const canManageTotal = isTotalPharmacist(currentUser);
 
       const banner = document.getElementById("pharm-permission-banner");
-      if (canManageTotal) {
-        banner.innerHTML = `<i class="fa-solid fa-crown" style="color:#d97706;"></i> <strong>Quyền Dược Tổng / Lãnh đạo Phòng (${currentUser.fullName} — ${currentUser.role}):</strong> Toàn quyền nhập vào <strong>Kho Dược Tổng</strong> và xuất điều phối về cả 4 cơ sở.`;
-      } else {
-        const ownFac = currentUser.facility;
-        const ownWh = FAC_TO_WH_KEY[ownFac];
-        banner.innerHTML = `<i class="fa-solid fa-lock" style="color:#0284c7;"></i> <strong>Quyền Dược Cơ Sở (${currentUser.fullName} — ${currentUser.role} • ${ownFac}):</strong> Tài khoản của bạn chỉ được phép nhập thuốc & vật tư vào <strong>${WH_NAMES[ownWh] || ownFac}</strong>. Các kho khác và chức năng xuất Kho Tổng đã được khóa bảo vệ.`;
+      if (banner) {
+        if (canManageTotal) {
+          banner.innerHTML = `<i class="fa-solid fa-crown" style="color:#d97706;"></i> <strong>Quyền Dược Tổng / Lãnh đạo Phòng (${currentUser.fullName} — ${currentUser.role}):</strong> Toàn quyền nhập vào <strong>Kho Dược Tổng</strong> và xuất điều phối về cả 4 cơ sở.`;
+        } else {
+          const ownFac = currentUser.facility;
+          const ownWh = FAC_TO_WH_KEY[ownFac];
+          banner.innerHTML = `<i class="fa-solid fa-lock" style="color:#0284c7;"></i> <strong>Quyền Dược Cơ Sở (${currentUser.fullName} — ${currentUser.role} • ${ownFac}):</strong> Tài khoản của bạn chỉ được phép nhập thuốc & vật tư vào <strong>${WH_NAMES[ownWh] || ownFac}</strong>. Các kho khác và chức năng xuất Kho Tổng đã được khóa bảo vệ.`;
+        }
       }
 
       const impSel = document.getElementById("imp-target-wh");
-      impSel.innerHTML = allowedWhs.map(wh => `<option value="${wh}">${WH_NAMES[wh]}</option>`).join("");
+      if (impSel) {
+        impSel.innerHTML = allowedWhs.map(wh => `<option value="${wh}">${WH_NAMES[wh]}</option>`).join("");
+      }
 
       const allCols = ["KHO_TONG", "TSC", "CS1", "CS2", "CS3"];
       const clsMap = { KHO_TONG: ".b-q-tong", TSC: ".b-q-tsc", CS1: ".b-q-cs1", CS2: ".b-q-cs2", CS3: ".b-q-cs3" };
@@ -3603,12 +3771,14 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
       const distNote = document.getElementById("dist-note");
       const btnDist = document.getElementById("btn-submit-distribute");
 
-      distSelect.disabled = !canManageTotal;
-      distTarget.disabled = !canManageTotal;
-      distQty.disabled = !canManageTotal;
-      distNote.disabled = !canManageTotal;
-      btnDist.disabled = !canManageTotal;
-      btnDist.style.opacity = canManageTotal ? "1" : "0.5";
+      if (distSelect) distSelect.disabled = !canManageTotal;
+      if (distTarget) distTarget.disabled = !canManageTotal;
+      if (distQty) distQty.disabled = !canManageTotal;
+      if (distNote) distNote.disabled = !canManageTotal;
+      if (btnDist) {
+        btnDist.disabled = !canManageTotal;
+        btnDist.style.opacity = canManageTotal ? "1" : "0.5";
+      }
     }
 
     function calcAge(birthYear) {
@@ -3725,6 +3895,7 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
       renderQuickStaffList();
       renderStaffTable();
       renderDrugReportUI();
+      if (typeof renderAdminAttendanceUI === "function") renderAdminAttendanceUI();
       renderAllowance70UI();
       if (currentUser && staffMap[currentUser.id]) {
 const latestMe = staffMap[currentUser.id];
@@ -4927,7 +5098,8 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       document.querySelectorAll(".cur-fac-text").forEach(el => { el.textContent = fac; });
 
       const ownWh = FAC_TO_WH_KEY[fac] || "TSC";
-      document.getElementById("rep-wh-select").value = ownWh;
+      const repWhSel = document.getElementById("rep-wh-select");
+      if (repWhSel) repWhSel.value = ownWh;
       document.getElementById("al-fac-select").value = isRoomLeader(currentUser) ? "ALL" : fac;
 
       initBatchImportGrid();
@@ -4944,6 +5116,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       renderInventoryUI();
       renderInventoryLogsAndRecallsUI();
       renderDrugReportUI();
+      if (typeof renderAdminAttendanceUI === "function") renderAdminAttendanceUI();
       renderAllowance70UI();
       renderRxDrugSelect();
       renderStaffTable();
@@ -5441,6 +5614,8 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       const prevNcVal = ncSelect.value;
       const prevRbVal = rbSelect.value;
       const prevYvVal = yvSelect.value;
+      const yvfSelect = document.getElementById("yvf-patient-select");
+      const prevYvfVal = yvfSelect ? yvfSelect.value : "";
       const prevContVal = contSelect ? contSelect.value : "";
 
       const optionsHtml = ownActivePts.map(p => {
@@ -5454,6 +5629,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       ncSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       rbSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       yvSelect.innerHTML = `<option value="">-- Chọn trẻ em / đối tượng tại ${curFac} --</option>` + optionsHtml;
+      if (yvfSelect) yvfSelect.innerHTML = `<option value="">-- Chọn đối tượng được thăm nuôi (tùy chọn) --</option>` + optionsHtml;
       if (contSelect) contSelect.innerHTML = `<option value="">-- Chọn bệnh nhân tại ${curFac} để xem y lệnh nối tiếp --</option>` + optionsHtml;
 
       if (prevExamVal && ownActivePts.some(p => p.id === prevExamVal)) examSelect.value = prevExamVal;
@@ -5461,6 +5637,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       if (prevNcVal && ownActivePts.some(p => p.id === prevNcVal)) ncSelect.value = prevNcVal;
       if (prevRbVal && ownActivePts.some(p => p.id === prevRbVal)) rbSelect.value = prevRbVal;
       if (prevYvVal && ownActivePts.some(p => p.id === prevYvVal)) yvSelect.value = prevYvVal;
+      if (yvfSelect && prevYvfVal && ownActivePts.some(p => p.id === prevYvfVal)) yvfSelect.value = prevYvfVal;
       if (contSelect && prevContVal && ownActivePts.some(p => p.id === prevContVal)) contSelect.value = prevContVal;
     }
 
@@ -5996,6 +6173,8 @@ document.getElementById("view-health-records").style.display = tabName === "heal
 
         <h1>PHIẾU KHÁM BỆNH & ĐƠN THUỐC ĐIỀU TRỊ</h1>
         <div class="sub">Ngày khám: ${ex.timestamp}</div>
+
+
 
         <div class="sec-title">I. Thông tin hành chính</div>
         <div>• Họ và tên đối tượng: <strong>${ex.patientName.toUpperCase()}</strong> &nbsp;&nbsp;|&nbsp;&nbsp; Năm sinh: <strong>${ex.patientBirthYear || '---'}</strong> (${ex.patientAge} tuổi) &nbsp;&nbsp;|&nbsp;&nbsp; Giới tính: <strong>${ex.patientGender}</strong></div>
@@ -6602,6 +6781,18 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       document.querySelectorAll('#ytcc-panel-LIVING .tech-chip').forEach(c => c.classList.remove("selected"));
     });
 
+    document.querySelectorAll("#food-submode-tabs .sub-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#food-submode-tabs .sub-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.fmode;
+        const mealForm = document.getElementById("ytcc-food-form");
+        const visitForm = document.getElementById("ytcc-visit-food-form");
+        if (mealForm) mealForm.style.display = mode === "MEAL3B" ? "block" : "none";
+        if (visitForm) visitForm.style.display = mode === "VISIT_DUTY" ? "block" : "none";
+      });
+    });
+
     document.getElementById("ytcc-food-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const meal = document.getElementById("yf-meal").value;
@@ -6611,7 +6802,25 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       const details = document.getElementById("yf-details").value.trim();
       await saveYtccEntry("ATTP & Lưu mẫu 3 bước", `${meal} (${portions} suất)`, `${details}\n• Lưu mẫu 24h: ${sample}`, result);
       document.getElementById("ytcc-food-form").reset();
-      document.querySelectorAll('#ytcc-panel-FOOD .tech-chip').forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll('#ytcc-food-form .tech-chip').forEach(c => c.classList.remove("selected"));
+    });
+
+    document.getElementById("ytcc-visit-food-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const shift = document.getElementById("yvf-shift").value;
+      const ptId = document.getElementById("yvf-patient-select").value;
+      const pt = ptId ? patientsMap[ptId] : null;
+      const visitor = document.getElementById("yvf-visitor").value.trim();
+      const foodItems = document.getElementById("yvf-food-items").value.trim();
+      const result = document.getElementById("yvf-result").value;
+      const details = document.getElementById("yvf-details").value.trim();
+
+      const ptLabel = pt ? `${pt.fullName} (${pt.code})` : "Đối tượng khu thăm nuôi";
+      const targetStr = `${shift} • ĐT: ${ptLabel} | Thân nhân: ${visitor}`;
+      const detailStr = `Thực phẩm mang vào: ${foodItems}\n• Kiểm tra ATTP thăm nuôi: ${details}`;
+      await saveYtccEntry("ATTP - Trực thăm nuôi", targetStr, detailStr, result);
+      document.getElementById("ytcc-visit-food-form").reset();
+      document.querySelectorAll('#ytcc-visit-food-form .tech-chip').forEach(c => c.classList.remove("selected"));
     });
 
     document.getElementById("ytcc-vaccine-form").addEventListener("submit", async (e) => {
@@ -6786,7 +6995,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
         document.getElementById("sh-nursing-tasks").value = "- Kiểm tra DHST các phòng bệnh nặng, tăng huyết áp: Tạm ổn.\n- Phát thuốc uống theo y lệnh bác sĩ đầy đủ, đúng giờ.";
       }
 
-      const todayFood = Object.values(ytccLogsMap).filter(y => y && y.facility === fac && y.category === "ATTP & Lưu mẫu 3 bước" && (y.dateOnly === todayStr || (y.timestamp || "").includes(todayStr)));
+      const todayFood = Object.values(ytccLogsMap).filter(y => y && y.facility === fac && (y.category === "ATTP & Lưu mẫu 3 bước" || y.category === "ATTP - Trực thăm nuôi") && (y.dateOnly === todayStr || (y.timestamp || "").includes(todayStr)));
       if (todayFood.length > 0) {
         document.getElementById("sh-food-handover").value = todayFood.map(f =>
           `- ${f.target}: ${f.details} (${f.result})`
@@ -7558,7 +7767,7 @@ function formatShiftHandoverZaloText(sh) {
       ).join("");
     }
 
-    document.getElementById("imp-name").addEventListener("input", (e) => {
+    document.getElementById("imp-name")?.addEventListener("input", (e) => {
       const val = e.target.value.trim();
       const found = QUICK_DRUG_CATALOG.find(d => d.name.toLowerCase() === val.toLowerCase()) ||
                     Object.values(inventoryMap).find(it => it && (it.name || "").toLowerCase() === val.toLowerCase());
@@ -7618,12 +7827,12 @@ function formatShiftHandoverZaloText(sh) {
       for (let i = 1; i <= 5; i++) addBatchRow(i);
     }
 
-    document.getElementById("btn-add-batch-row").addEventListener("click", () => {
+    document.getElementById("btn-add-batch-row")?.addEventListener("click", () => {
       const count = document.querySelectorAll("#batch-import-tbody tr").length;
       addBatchRow(count + 1);
     });
 
-    document.getElementById("btn-save-batch-import").addEventListener("click", async () => {
+    document.getElementById("btn-save-batch-import")?.addEventListener("click", async () => {
       if (!currentUser) return;
       const allowedWhs = getAllowedImportWarehouses(currentUser);
       const rows = document.querySelectorAll("#batch-import-tbody tr");
@@ -7704,7 +7913,7 @@ function formatShiftHandoverZaloText(sh) {
       });
     });
 
-    document.getElementById("import-total-form").addEventListener("submit", async (e) => {
+    document.getElementById("import-total-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
       const allowedWhs = getAllowedImportWarehouses(currentUser);
@@ -7756,7 +7965,7 @@ function formatShiftHandoverZaloText(sh) {
       showToast(`Đã nhập ${qty} ${unit} "${name}" vào ${WH_NAMES[targetWh]}!`);
     });
 
-    document.getElementById("distribute-form").addEventListener("submit", async (e) => {
+    document.getElementById("distribute-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
       if (!isTotalPharmacist(currentUser)) {
@@ -7845,6 +8054,7 @@ function formatShiftHandoverZaloText(sh) {
       const histBody = document.getElementById("inv-history-body");
       const recallCard = document.getElementById("recalled-drugs-card");
       const recallBody = document.getElementById("recalled-drugs-tbody");
+      if (!histBody || !recallCard || !recallBody) return;
 
       const entries = Object.entries(inventoryLogsMap).map(([k, v]) => ({ _key: k, ...v })).reverse();
 
@@ -7899,16 +8109,9 @@ function formatShiftHandoverZaloText(sh) {
       const head = document.getElementById("inv-table-head");
       const tbody = document.getElementById("inv-table-body");
       const distSelect = document.getElementById("dist-item-code");
-      const keyword = (document.getElementById("search-inv").value || "").toLowerCase().trim();
-      const catFilter = document.getElementById("filter-inv-cat").value;
-
+      const searchInvEl = document.getElementById("search-inv");
+      const filterInvCatEl = document.getElementById("filter-inv-cat");
       const items = Object.values(inventoryMap).filter(Boolean);
-
-      distSelect.innerHTML = `<option value="">-- Chọn thuốc hoặc trang thiết bị trong Kho Tổng --</option>` +
-        items.map(it => {
-          const tq = (it.stock && it.stock.KHO_TONG) || 0;
-          return `<option value="${it.code}">[${it.category}] ${it.name} — Tồn Kho Tổng: ${tq} ${it.unit}</option>`;
-        }).join("");
 
       const alerts = [];
       items.forEach(it => {
@@ -7922,21 +8125,42 @@ function formatShiftHandoverZaloText(sh) {
         });
       });
 
+      const navBadge = document.getElementById("badge-low-stock-nav");
+      if (navBadge) {
+        if (alerts.length > 0) {
+          navBadge.textContent = `${alerts.length} thiếu`;
+          navBadge.style.background = "#fee2e2";
+          navBadge.style.color = "#b91c1c";
+        } else {
+          navBadge.textContent = "4 Kho CS";
+          navBadge.style.background = "";
+          navBadge.style.color = "";
+        }
+      }
+
+      if (!head || !tbody || !distSelect) return;
+
+      const keyword = ((searchInvEl && searchInvEl.value) || "").toLowerCase().trim();
+      const catFilter = (filterInvCatEl && filterInvCatEl.value) || "ALL";
+
+      distSelect.innerHTML = `<option value="">-- Chọn thuốc hoặc trang thiết bị trong Kho Tổng --</option>` +
+        items.map(it => {
+          const tq = (it.stock && it.stock.KHO_TONG) || 0;
+          return `<option value="${it.code}">[${it.category}] ${it.name} — Tồn Kho Tổng: ${tq} ${it.unit}</option>`;
+        }).join("");
+
       const banner = document.getElementById("low-stock-banner");
       const tagsBox = document.getElementById("low-stock-tags");
-      const navBadge = document.getElementById("badge-low-stock-nav");
 
-      if (alerts.length > 0) {
-        banner.style.display = "block";
-        navBadge.textContent = `${alerts.length} thiếu`;
-        navBadge.style.background = "#fee2e2";
-        navBadge.style.color = "#b91c1c";
-        tagsBox.innerHTML = alerts.map(a =>
-          `<span class="alert-tag"><i class="fa-solid fa-triangle-exclamation"></i> ${WH_NAMES[a.wh]}: ${a.name} (Còn ${a.val} ${a.unit} / Mức tối thiểu ${a.min})</span>`
-        ).join("");
-      } else {
-        banner.style.display = "none";
-        navBadge.textContent = "5 Kho ổn";
+      if (banner && tagsBox) {
+        if (alerts.length > 0) {
+          banner.style.display = "block";
+          tagsBox.innerHTML = alerts.map(a =>
+            `<span class="alert-tag"><i class="fa-solid fa-triangle-exclamation"></i> ${WH_NAMES[a.wh]}: ${a.name} (Còn ${a.val} ${a.unit} / Mức tối thiểu ${a.min})</span>`
+          ).join("");
+        } else {
+          banner.style.display = "none";
+        }
       }
 
       const filtered = items.filter(it => {
@@ -8014,8 +8238,8 @@ function formatShiftHandoverZaloText(sh) {
       }
     }
 
-    document.getElementById("search-inv").addEventListener("input", renderInventoryUI);
-    document.getElementById("filter-inv-cat").addEventListener("change", renderInventoryUI);
+    document.getElementById("search-inv")?.addEventListener("input", renderInventoryUI);
+    document.getElementById("filter-inv-cat")?.addEventListener("change", renderInventoryUI);
 
     // ================= 9. BÁO CÁO SỬ DỤNG THUỐC & TỒN KHO CUỐI NGÀY / TUẦN / THÁNG =================
     function parseVnDate(tsStr) {
@@ -8123,10 +8347,10 @@ function formatShiftHandoverZaloText(sh) {
       `).join("") || `<tr><td colspan="8" style="text-align:center;color:#64748b;">Chưa có dữ liệu thuốc / vật tư.</td></tr>`;
     }
 
-    document.getElementById("rep-wh-select").addEventListener("change", renderDrugReportUI);
-    document.getElementById("rep-period-select").addEventListener("change", renderDrugReportUI);
+    document.getElementById("rep-wh-select")?.addEventListener("change", renderDrugReportUI);
+    document.getElementById("rep-period-select")?.addEventListener("change", renderDrugReportUI);
 
-    document.getElementById("btn-print-drug-report").addEventListener("click", () => {
+    document.getElementById("btn-print-drug-report")?.addEventListener("click", () => {
       const whSelect = document.getElementById("rep-wh-select").value;
       const period = document.getElementById("rep-period-select").value;
       const periodTitle = period === "DAY" ? "CUỐI NGÀY" : (period === "WEEK" ? "CUỐI TUẦN" : "CUỐI THÁNG");
@@ -8997,6 +9221,8 @@ if (!modalEl || !titleEl || !bodyEl) {
               <thead><tr><th>Thời gian</th><th>Phân loại</th><th>Nội dung chi tiết</th><th>Cán bộ thực hiện</th></tr></thead>
               <tbody>${ytccRows}</tbody>
             </table>
+
+
           </div>
         </div>
       `;
@@ -9140,7 +9366,7 @@ document.getElementById("btn-print-full-health-record").onclick = () => printFul
           const parsed = JSON.parse(evt.target.result);
           if (!parsed || typeof parsed !== "object") throw new Error("File JSON không đúng định dạng!");
           if (!confirm("Xác nhận gộp dữ liệu từ file JSON này lên Đám mây Phòng khám (không xóa dữ liệu hiện có)?")) return;
-          const collections = ["patients", "exams", "nursing_care", "nurse_orders", "rehab_sessions", "ytcc_logs", "shift_handovers", "approvals", "inventory_items"];
+          const collections = ["patients", "exams", "nursing_care", "nurse_orders", "rehab_sessions", "ytcc_logs", "shift_handovers", "approvals", "inventory_items", "admin_attendance"];
           for (const col of collections) {
             if (parsed[col] && typeof parsed[col] === "object") {
               await db.ref(`${ROOT}/${col}`).update(parsed[col]);
@@ -9169,6 +9395,7 @@ renderQuickDrugCatalogDatalist();
       };
       setVal("norm-shift-day", allowanceNorms.shiftDay);
       setVal("norm-shift-night", allowanceNorms.shiftNight);
+      setVal("norm-admin-8h", allowanceNorms.admin8h ?? 480);
       setVal("norm-exam", allowanceNorms.exam);
       setVal("norm-care", allowanceNorms.care);
       setVal("norm-rehab", allowanceNorms.rehab);
@@ -9216,6 +9443,7 @@ renderQuickDrugCatalogDatalist();
       const nextNorms = {
         shiftDay: Math.max(0, Number(document.getElementById("norm-shift-day").value) || 0),
         shiftNight: Math.max(0, Number(document.getElementById("norm-shift-night").value) || 0),
+        admin8h: Math.max(0, Number(document.getElementById("norm-admin-8h")?.value ?? 480) || 0),
         exam: Math.max(0, Number(document.getElementById("norm-exam").value) || 0),
         care: Math.max(0, Number(document.getElementById("norm-care").value) || 0),
         rehab: Math.max(0, Number(document.getElementById("norm-rehab").value) || 0),
@@ -9332,7 +9560,7 @@ renderQuickDrugCatalogDatalist();
         .sort((a, b) => (a.order || 99) - (b.order || 99));
 
       const stats = {};
-      const makeEmptyBucket = () => ({ shift: 0, exam: 0, care: 0, rehab: 0, ytcc: 0, transfer: 0, pickup: 0 });
+      const makeEmptyBucket = () => ({ shift: 0, adminDays: 0, adminCount: 0, exam: 0, care: 0, rehab: 0, ytcc: 0, transfer: 0, pickup: 0 });
       staffList.forEach(s => {
         stats[s.id] = {
           staff: s,
@@ -9360,6 +9588,19 @@ renderQuickDrugCatalogDatalist();
           stats[sid].day.shift += 1;
           stats[sid].night.shift += 1;
         });
+      });
+
+      // 1b. Chấm công Hành chính 8h/ngày (Khung giờ ngày 07h00 - 17h00)
+      Object.values(adminAttendanceMap || {}).forEach(att => {
+        if (!att || !att.workDate) return;
+        const parts = String(att.workDate).split("-");
+        const vnDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : att.workDate;
+        if (!isShiftDateInPeriod(vnDate, period)) return;
+        const sid = resolveStaffId(att.staffId, att.staffName, att.facility);
+        if (!sid || !stats[sid]) return;
+        const unitVal = Number(att.workUnit) || 1;
+        stats[sid].day.adminDays += unitVal;
+        stats[sid].day.adminCount += 1;
       });
 
       // 2. Khám bệnh ICD-10
@@ -9435,8 +9676,10 @@ renderQuickDrugCatalogDatalist();
         const dayTransferPickup = d.transfer + d.pickup;
         const nightTransferPickup = ng.transfer + ng.pickup;
 
+        const adminNormMin = Number(n.admin8h ?? 480);
         const dayMinutes =
           (d.shift * n.shiftDay) +
+          (d.adminDays * adminNormMin) +
           (d.exam * n.exam) +
           (d.care * n.care) +
           (d.rehab * n.rehab) +
@@ -9454,7 +9697,7 @@ renderQuickDrugCatalogDatalist();
           (ng.pickup * n.dischargePickup);
 
         const totalActions =
-          d.shift + d.exam + d.care + d.rehab + d.ytcc + dayTransferPickup +
+          d.shift + d.adminCount + d.exam + d.care + d.rehab + d.ytcc + dayTransferPickup +
           ng.shift + ng.exam + ng.care + ng.rehab + ng.ytcc + nightTransferPickup;
 
         return {
@@ -9482,13 +9725,14 @@ renderQuickDrugCatalogDatalist();
       const fmtCell = (v) => (v > 0 ? `<strong>${v}</strong>` : `<span style="color:#cbd5e1;">0</span>`);
 
       const totals = {
-        dShift: 0, dExam: 0, dCare: 0, dRehab: 0, dYtcc: 0, dTp: 0, dMin: 0,
+        dShift: 0, dAdmin: 0, dExam: 0, dCare: 0, dRehab: 0, dYtcc: 0, dTp: 0, dMin: 0,
         nShift: 0, nExam: 0, nCare: 0, nRehab: 0, nYtcc: 0, nTp: 0, nMin: 0,
         actions: 0, allMin: 0
       };
 
       tbody.innerHTML = rows.map((r, idx) => {
         totals.dShift += r.day.shift;
+        totals.dAdmin += r.day.adminDays;
         totals.dExam += r.day.exam;
         totals.dCare += r.day.care;
         totals.dRehab += r.day.rehab;
@@ -9507,6 +9751,8 @@ renderQuickDrugCatalogDatalist();
         totals.actions += r.totalActions;
         totals.allMin += r.totalMinutes;
 
+        const adminCellText = r.day.adminDays > 0 ? `<strong style="color:#15803d;">${Number(r.day.adminDays.toFixed(1))}</strong>` : `<span style="color:#cbd5e1;">0</span>`;
+
         return `
           <tr>
             <td style="text-align:center; border:1px solid #e2e8f0;">${idx + 1}</td>
@@ -9515,6 +9761,7 @@ renderQuickDrugCatalogDatalist();
 
             <!-- CỘT LỚN 1: 07h00 - 17h00 -->
             <td style="text-align:center; background:#fffdf2; border:1px solid #fef08a;">${fmtCell(r.day.shift)}</td>
+            <td style="text-align:center; background:#f0fdf4; border:1px solid #bbf7d0;">${adminCellText}</td>
             <td style="text-align:center; background:#fffdf2; border:1px solid #fef08a;">${fmtCell(r.day.exam)}</td>
             <td style="text-align:center; background:#fffdf2; border:1px solid #fef08a;">${fmtCell(r.day.care)}</td>
             <td style="text-align:center; background:#fffdf2; border:1px solid #fef08a;">${fmtCell(r.day.rehab)}</td>
@@ -9536,13 +9783,14 @@ renderQuickDrugCatalogDatalist();
             <td style="text-align:center; background:#eef2ff; color:#1d4ed8; border:1px solid #c7d2fe; font-weight:800; white-space:nowrap;">${formatHourValue(r.totalMinutes)}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="19" style="text-align:center; color:#64748b; padding:14px;">Không có dữ liệu viên chức phù hợp.</td></tr>`;
+      }).join("") || `<tr><td colspan="20" style="text-align:center; color:#64748b; padding:14px;">Không có dữ liệu viên chức phù hợp.</td></tr>`;
 
       if (tfoot) {
         tfoot.innerHTML = rows.length === 0 ? "" : `
           <tr style="background:#f1f5f9; font-weight:800; color:#0f172a;">
             <td colspan="3" style="text-align:right; padding:10px; border:1px solid #cbd5e1;">TỔNG CỘNG TOÀN BẢNG:</td>
             <td style="text-align:center; background:#fef9c3; border:1px solid #eab308;">${totals.dShift}</td>
+            <td style="text-align:center; background:#dcfce7; color:#15803d; border:1px solid #86efac;">${Number(totals.dAdmin.toFixed(1))}</td>
             <td style="text-align:center; background:#fef9c3; border:1px solid #eab308;">${totals.dExam}</td>
             <td style="text-align:center; background:#fef9c3; border:1px solid #eab308;">${totals.dCare}</td>
             <td style="text-align:center; background:#fef9c3; border:1px solid #eab308;">${totals.dRehab}</td>
@@ -9565,9 +9813,164 @@ renderQuickDrugCatalogDatalist();
       }
     }
 
-    document.getElementById("al-period-select")?.addEventListener("change", renderAllowance70UI);
-    document.getElementById("al-fac-select")?.addEventListener("change", renderAllowance70UI);
-    document.getElementById("al-search-name")?.addEventListener("input", renderAllowance70UI);
+    // ================= CHẤM CÔNG HÀNH CHÍNH 8H/NGÀY CHO MỤC 70% =================
+    function getTodayIsoDate() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderAdminAttendanceUI() {
+      const sel = document.getElementById("aa-staff-select");
+      const dateInp = document.getElementById("aa-work-date");
+      const hintEl = document.getElementById("aa-role-hint");
+      const tbody = document.getElementById("admin-att-tbody");
+      const cntBadge = document.getElementById("aa-count-badge");
+      if (!sel) return;
+
+      if (dateInp && !dateInp.value) dateInp.value = getTodayIsoDate();
+
+      const isLeader = isRoomLeader(currentUser);
+      const activeStaff = Object.values(staffMap)
+        .filter(s => s && s.active !== false)
+        .sort((a, b) => (a.order || 99) - (b.order || 99));
+
+      const prevVal = sel.value;
+      if (isLeader) {
+        sel.innerHTML = activeStaff.map(s => `<option value="${s.id}">${s.fullName} — ${s.role} (${s.facility})</option>`).join("");
+        sel.disabled = false;
+        if (prevVal && staffMap[prevVal]) sel.value = prevVal;
+        else if (currentUser) sel.value = currentUser.id;
+        if (hintEl) hintEl.textContent = "Quyền Lãnh đạo / Trưởng phòng: Có thể tự chấm công hoặc chấm công 8h cho viên chức hành chính thuộc phòng.";
+      } else if (currentUser) {
+        sel.innerHTML = `<option value="${currentUser.id}">${currentUser.fullName} — ${currentUser.role} (${currentUser.workingFacility || currentUser.facility})</option>`;
+        sel.value = currentUser.id;
+        sel.disabled = true;
+        if (hintEl) hintEl.textContent = `Tài khoản cá nhân (${currentUser.fullName}): Bấm chấm công 8h/ngày làm việc hành chính (480 phút/công).`;
+      }
+
+      if (!tbody) return;
+      const period = document.getElementById("al-period-select")?.value || "MONTH";
+      const facFilter = document.getElementById("al-fac-select")?.value || "ALL";
+      const kw = (document.getElementById("al-search-name")?.value || "").toLowerCase().trim();
+
+      const list = Object.values(adminAttendanceMap || {})
+        .filter(a => a && a.workDate)
+        .filter(a => {
+          const parts = String(a.workDate).split("-");
+          const vnDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : a.workDate;
+          if (!isShiftDateInPeriod(vnDate, period)) return false;
+          if (facFilter !== "ALL" && a.facility !== facFilter) return false;
+          if (kw && !(a.staffName || "").toLowerCase().includes(kw)) return false;
+          return true;
+        })
+        .sort((a, b) => String(b.workDate).localeCompare(String(a.workDate)) || (b.createdAtEpoch || 0) - (a.createdAtEpoch || 0));
+
+      if (cntBadge) cntBadge.textContent = list.length;
+
+      const normMin = Number(allowanceNorms.admin8h ?? 480);
+      tbody.innerHTML = list.map(a => {
+        const parts = String(a.workDate).split("-");
+        const vnDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : a.workDate;
+        const unitVal = Number(a.workUnit) || 1;
+        const hrsText = ((unitVal * normMin) / 60).toFixed(2);
+        const canDel = canModifyRecord(a, ["staffName", "recordedBy"]);
+        return `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${vnDate}</strong></td>
+            <td><strong>${a.staffName || ""}</strong></td>
+            <td>${a.facility || ""}</td>
+            <td><span class="stock-ok">${unitVal === 1 ? "Cả ngày 8h (1.0)" : "Nửa ngày 4h (0.5)"}</span></td>
+            <td><strong>${hrsText} giờ</strong></td>
+            <td>${a.note || "Làm việc hành chính chuyên môn"}</td>
+            <td><small>${a.recordedBy || a.staffName || ""}</small></td>
+            <td>${canDel ? `<button type="button" class="btn-sm btn-danger-soft" onclick="deleteAdminAttendance('${a.id}')" title="Xóa bản ghi"><i class="fa-solid fa-trash"></i></button>` : "---"}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:12px;">Chưa có dữ liệu chấm công hành chính 8h trong kỳ lọc.</td></tr>`;
+    }
+
+    async function saveAdminAttendanceRecord(staffId, workDate, workUnit, note) {
+      if (!currentUser) return;
+      const st = staffMap[staffId];
+      if (!st) {
+        alert("Không tìm thấy thông tin cán bộ!");
+        return;
+      }
+      if (!isRoomLeader(currentUser) && staffId !== currentUser.id) {
+        alert("Bạn chỉ được chấm công hành chính 8h cho chính tài khoản của mình!");
+        return;
+      }
+      const recordId = `AA_${staffId}_${workDate}`;
+      if (adminAttendanceMap[recordId]) {
+        const oldUnit = Number(adminAttendanceMap[recordId].workUnit) === 0.5 ? "Nửa ngày 4h" : "Cả ngày 8h";
+        if (!confirm(`Cán bộ "${st.fullName}" đã chấm công ngày ${workDate} (${oldUnit}). Bạn có muốn cập nhật lại bản ghi này không?`)) {
+          return;
+        }
+      }
+      const now = new Date();
+      const payload = {
+        id: recordId,
+        staffId: st.id,
+        staffName: st.fullName,
+        facility: st.facility,
+        workDate,
+        workUnit: Number(workUnit) || 1,
+        note: note || "Làm việc chuyên môn hành chính 8h",
+        createdById: currentUser.id,
+        recordedBy: currentUser.fullName,
+        timestamp: now.toLocaleString("vi-VN"),
+        createdAtEpoch: now.getTime()
+      };
+      await db.ref(`${ROOT}/admin_attendance/${recordId}`).set(payload);
+      await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Chấm công hành chính (${payload.workUnit === 1 ? "8h" : "4h"}) ngày ${workDate} cho ${st.fullName}`);
+      showToast(`Đã lưu chấm công hành chính (${payload.workUnit === 1 ? "8h" : "4h"}) ngày ${workDate} cho ${st.fullName}!`);
+    }
+
+    window.deleteAdminAttendance = async (recId) => {
+      const rec = adminAttendanceMap[recId];
+      if (!rec) return;
+      if (!canModifyRecord(rec, ["staffName", "recordedBy"])) {
+        alert("Chỉ người chấm hoặc Lãnh đạo / Trưởng phòng mới được xóa chấm công này!");
+        return;
+      }
+      if (!confirm(`Xóa chấm công hành chính ngày ${rec.workDate} của "${rec.staffName}"?`)) return;
+      await db.ref(`${ROOT}/admin_attendance/${recId}`).remove();
+      await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Xóa chấm công hành chính ngày ${rec.workDate} của ${rec.staffName}`);
+      showToast("Đã xóa bản ghi chấm công hành chính!");
+    };
+
+    db.ref(`${ROOT}/admin_attendance`).on("value", (snap) => {
+      adminAttendanceMap = snap.val() || {};
+      renderAdminAttendanceUI();
+      renderAllowance70UI();
+    });
+
+    document.getElementById("admin-attendance-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const staffId = document.getElementById("aa-staff-select").value || currentUser.id;
+      const workDate = document.getElementById("aa-work-date").value || getTodayIsoDate();
+      const workUnit = Number(document.getElementById("aa-work-unit").value) || 1;
+      const note = document.getElementById("aa-task-note").value.trim();
+      await saveAdminAttendanceRecord(staffId, workDate, workUnit, note);
+      document.getElementById("aa-task-note").value = "";
+    });
+
+    document.getElementById("btn-quick-self-8h")?.addEventListener("click", async () => {
+      if (!currentUser) return;
+      await saveAdminAttendanceRecord(currentUser.id, getTodayIsoDate(), 1, "Làm việc chuyên môn hành chính 8h");
+    });
+
+    document.getElementById("btn-toggle-admin-att-list")?.addEventListener("click", () => {
+      const wrap = document.getElementById("admin-att-list-wrap");
+      if (!wrap) return;
+      wrap.style.display = wrap.style.display === "none" ? "block" : "none";
+      renderAdminAttendanceUI();
+    });
+
+    document.getElementById("al-period-select")?.addEventListener("change", () => { renderAdminAttendanceUI(); renderAllowance70UI(); });
+    document.getElementById("al-fac-select")?.addEventListener("change", () => { renderAdminAttendanceUI(); renderAllowance70UI(); });
+    document.getElementById("al-search-name")?.addEventListener("input", () => { renderAdminAttendanceUI(); renderAllowance70UI(); });
 
     document.getElementById("btn-print-allowance-70")?.addEventListener("click", () => {
       const { rows, periodLabel, facFilter } = computeAllowance70Data();
@@ -9585,6 +9988,7 @@ renderQuickDrugCatalogDatalist();
             <td><strong>${r.staff.fullName}</strong></td>
             <td>${r.staff.role}<br/><small>${r.staff.facility}</small></td>
             <td style="text-align:center;">${r.day.shift}</td>
+            <td style="text-align:center; color:#15803d; font-weight:bold;">${r.day.adminDays > 0 ? Number(r.day.adminDays.toFixed(1)) : 0}</td>
             <td style="text-align:center;">${r.day.exam}</td>
             <td style="text-align:center;">${r.day.care}</td>
             <td style="text-align:center;">${r.day.rehab}</td>
@@ -9634,20 +10038,20 @@ renderQuickDrugCatalogDatalist();
               <th rowspan="2">STT</th>
               <th rowspan="2">Họ và tên viên chức</th>
               <th rowspan="2">Chức danh / Cơ sở</th>
-              <th colspan="7" style="background:#fef9c3;">KHUNG GIỜ 07H00 – 17H00 (CA NGÀY)</th>
+              <th colspan="8" style="background:#fef9c3;">KHUNG GIỜ 07H00 – 17H00 (CA NGÀY / HÀNH CHÍNH 8H)</th>
               <th colspan="7" style="background:#dbeafe;">KHUNG GIỜ 17H00 – 07H00 HÔM SAU (CA ĐÊM)</th>
               <th rowspan="2">Tổng lượt</th>
               <th rowspan="2">Tổng giờ (24h)</th>
             </tr>
             <tr>
-              <th>Trực</th><th>Khám</th><th>CS ĐD</th><th>VLTL</th><th>YTCC</th><th>CV/XV</th><th>Tổng giờ 07h–17h</th>
+              <th>Trực</th><th>HC 8h</th><th>Khám</th><th>CS ĐD</th><th>VLTL</th><th>YTCC</th><th>CV/XV</th><th>Tổng giờ 07h–17h</th>
               <th>Trực</th><th>Khám</th><th>CS ĐD</th><th>VLTL</th><th>YTCC</th><th>CV/XV</th><th>Tổng giờ 17h–07h</th>
             </tr>
           </thead>
           <tbody>
             ${bodyRowsHtml}
             <tr style="font-weight:bold; background:#f2f2f2;">
-              <td colspan="9" style="text-align:right;">TỔNG GIỜ KHUNG 07H00 – 17H00:</td>
+              <td colspan="10" style="text-align:right;">TỔNG GIỜ KHUNG 07H00 – 17H00:</td>
               <td style="text-align:center; background:#fef9c3;">${formatHourValue(tDMin)}</td>
               <td colspan="6" style="text-align:right;">TỔNG GIỜ KHUNG 17H00 – 07H00:</td>
               <td style="text-align:center; background:#dbeafe;">${formatHourValue(tNMin)}</td>
@@ -10033,10 +10437,6 @@ function escapeHtmlSafe(str) {
     if (tabName === "central-pharmacy") renderCentralWarehouseUI();
     if (tabName === "pharmacy") renderOutOfTenderUI();
   };
-
-  document.querySelectorAll('[data-tab="central-pharmacy"]').forEach(el => {
-    el.addEventListener("click", () => window.switchMainTab("central-pharmacy"));
-  });
 
   let centralXntItems = {};
   let centralXntMeta = {
@@ -10681,8 +11081,9 @@ function escapeHtmlSafe(str) {
       document.querySelectorAll("#oot-fac-tabs .sub-tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       selectedOotFacility = btn.dataset.ootFac;
-      document.getElementById("oot-cur-fac-label").textContent = selectedOotFacility;
-      document.getElementById("btn-oot-cancel-edit").click();
+      const lbl = document.getElementById("oot-cur-fac-label");
+      if (lbl) lbl.textContent = selectedOotFacility;
+      document.getElementById("btn-oot-cancel-edit")?.click();
       renderOutOfTenderUI();
     });
   });
@@ -11022,6 +11423,7 @@ function escapeHtmlSafe(str) {
       e.target.value = "";
     }
   });
+})();
 // =========================================================================================
 // MODULE QUẢN LÝ DƯỢC TỔNG & 4 CƠ SỞ (ĐỒNG BỘ TRONG THẦU XNT + NGOÀI THẦU 11 CỘT EXCEL)
 // =========================================================================================
@@ -11789,6 +12191,7 @@ function escapeHtmlSafe(str) {
       ? document.querySelector("#p4-panel-out-tender table").outerHTML
       : document.querySelector("#p4-panel-in-tender table").outerHTML;
 
+    document.body.classList.add("p4-printing");
     printArea.style.display = "block";
     printArea.innerHTML = `
       <div style="font-family:'Times New Roman',serif; color:#000; font-size:13px;">
@@ -11809,8 +12212,14 @@ function escapeHtmlSafe(str) {
         </div>
       </div>
     `;
+    const cleanupPrint = () => {
+      printArea.style.display = "none";
+      document.body.classList.remove("p4-printing");
+      window.removeEventListener("afterprint", cleanupPrint);
+    };
+    window.addEventListener("afterprint", cleanupPrint);
     window.print();
-    printArea.style.display = "none";
+    setTimeout(cleanupPrint, 500);
   });
 
   window.autoReturnDrugsToFacilityWarehouse = async (facilityRaw, itemsList, reasonType, patientInfo) => {
@@ -11920,7 +12329,7 @@ function escapeHtmlSafe(str) {
       refreshAllP4Views();
     }
   }, 800);
-})();})();
+})();
 </script>
 </body>
 </html>
