@@ -3496,17 +3496,47 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
-    // Đảm bảo đăng nhập ẩn danh xong mới chạy initDataIfEmpty()
-    auth.signInAnonymously()
-      .then(() => {
-        console.log("Đã xác thực ẩn danh Firebase thành công!");
-        if (typeof initDataIfEmpty === "function") {
-          initDataIfEmpty();
+    // Đảm bảo đăng nhập ẩn danh hoàn tất TRƯỚC khi gắn toàn bộ listener Firebase Realtime
+    window.__firebaseAuthReady = new Promise((resolve) => {
+      let resolved = false;
+      auth.onAuthStateChanged((user) => {
+        if (user && !resolved) {
+          resolved = true;
+          resolve(user);
         }
-      })
-      .catch((err) => {
-        console.error("Lỗi đăng nhập ẩn danh:", err);
       });
+      if (!auth.currentUser) {
+        auth.signInAnonymously()
+          .then((cred) => {
+            console.log("Đã xác thực ẩn danh Firebase thành công!");
+            if (!resolved && cred && cred.user) {
+              resolved = true;
+              resolve(cred.user);
+            }
+          })
+          .catch((err) => {
+            console.error("Lỗi đăng nhập ẩn danh:", err);
+            const loginText = document.getElementById("login-cloud-text");
+            if (loginText) loginText.textContent = "Lỗi xác thực Cloud: " + (err.message || "Kiểm tra mạng");
+          });
+      }
+    });
+
+    window.whenFirebaseReady = function(cb) {
+      if (auth.currentUser) {
+        try { cb(auth.currentUser); } catch (e) { console.error(e); }
+      } else {
+        window.__firebaseAuthReady.then((u) => {
+          try { cb(u); } catch (e) { console.error(e); }
+        });
+      }
+    };
+
+    window.whenFirebaseReady(() => {
+      if (typeof initDataIfEmpty === "function") {
+        initDataIfEmpty();
+      }
+    });
     const ROOT = "ttctxh_cantho_v2";
     const LOCAL_PATIENTS_KEY = "ttctxh_patients_backup_v2";
 
@@ -3889,7 +3919,8 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
         console.warn("Firebase init:", err);
       }
     }
-    // Lắng nghe Firebase Realtime
+    // Lắng nghe Firebase Realtime (chỉ gắn sau khi xác thực ẩn danh xong để không bị PERMISSION_DENIED)
+    window.whenFirebaseReady(() => {
     db.ref(`${ROOT}/staff`).on("value", (snapshot) => {
       if (snapshot.exists()) staffMap = snapshot.val();
       renderQuickStaffList();
@@ -4033,6 +4064,7 @@ const latestMe = staffMap[currentUser.id];
         </div>
       `).join("") || "<p style='color:#64748b;font-size:13px;'>Chưa có nhật ký hoạt động.</p>";
     });
+    }); // end whenFirebaseReady (main listeners)
 
     function switchMainTab(tabName) {
       document.querySelectorAll(".sidebar .nav-item").forEach(n => n.classList.remove("active"));
@@ -9404,12 +9436,14 @@ renderQuickDrugCatalogDatalist();
       setVal("norm-discharge-pickup", allowanceNorms.dischargePickup);
     }
 
-    db.ref(`${ROOT}/allowance_norms`).on("value", (snap) => {
-      if (snap.exists() && snap.val()) {
-        allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS, ...snap.val() };
-      }
-      syncNormInputsUI();
-      renderAllowance70UI();
+    window.whenFirebaseReady(() => {
+      db.ref(`${ROOT}/allowance_norms`).on("value", (snap) => {
+        if (snap.exists() && snap.val()) {
+          allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS, ...snap.val() };
+        }
+        syncNormInputsUI();
+        renderAllowance70UI();
+      });
     });
 
     document.getElementById("btn-toggle-allowance-norms")?.addEventListener("click", () => {
@@ -9939,10 +9973,12 @@ renderQuickDrugCatalogDatalist();
       showToast("Đã xóa bản ghi chấm công hành chính!");
     };
 
-    db.ref(`${ROOT}/admin_attendance`).on("value", (snap) => {
-      adminAttendanceMap = snap.val() || {};
-      renderAdminAttendanceUI();
-      renderAllowance70UI();
+    window.whenFirebaseReady(() => {
+      db.ref(`${ROOT}/admin_attendance`).on("value", (snap) => {
+        adminAttendanceMap = snap.val() || {};
+        renderAdminAttendanceUI();
+        renderAllowance70UI();
+      });
     });
 
     document.getElementById("admin-attendance-form")?.addEventListener("submit", async (e) => {
@@ -10450,27 +10486,29 @@ function escapeHtmlSafe(str) {
   let outOfTenderItems = {};
   let selectedOotFacility = "Trụ sở chính";
 
-  db.ref(`${ROOT}/central_warehouse_xnt/items`).on("value", snap => {
-    centralXntItems = snap.val() || {};
-    renderCentralWarehouseUI();
-  });
+  window.whenFirebaseReady(() => {
+    db.ref(`${ROOT}/central_warehouse_xnt/items`).on("value", snap => {
+      centralXntItems = snap.val() || {};
+      renderCentralWarehouseUI();
+    });
 
-  db.ref(`${ROOT}/central_warehouse_xnt/meta`).on("value", snap => {
-    if (snap.exists()) {
-      centralXntMeta = { ...centralXntMeta, ...snap.val() };
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
-      setVal("ktt-meta-month", centralXntMeta.month);
-      setVal("ktt-meta-range", centralXntMeta.range);
-      setVal("ktt-sign-creator", centralXntMeta.creator);
-      setVal("ktt-sign-head", centralXntMeta.head);
-      setVal("ktt-sign-accountant", centralXntMeta.accountant);
-      setVal("ktt-sign-director", centralXntMeta.director);
-    }
-  });
+    db.ref(`${ROOT}/central_warehouse_xnt/meta`).on("value", snap => {
+      if (snap.exists()) {
+        centralXntMeta = { ...centralXntMeta, ...snap.val() };
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+        setVal("ktt-meta-month", centralXntMeta.month);
+        setVal("ktt-meta-range", centralXntMeta.range);
+        setVal("ktt-sign-creator", centralXntMeta.creator);
+        setVal("ktt-sign-head", centralXntMeta.head);
+        setVal("ktt-sign-accountant", centralXntMeta.accountant);
+        setVal("ktt-sign-director", centralXntMeta.director);
+      }
+    });
 
-  db.ref(`${ROOT}/out_of_tender_drugs`).on("value", snap => {
-    outOfTenderItems = snap.val() || {};
-    renderOutOfTenderUI();
+    db.ref(`${ROOT}/out_of_tender_drugs`).on("value", snap => {
+      outOfTenderItems = snap.val() || {};
+      renderOutOfTenderUI();
+    });
   });
 
   function canManageCentralWarehouse() {
@@ -11464,26 +11502,41 @@ function escapeHtmlSafe(str) {
     const rootNode = (typeof ROOT !== "undefined" && ROOT) ? ROOT : "ttctxh_cantho_v2";
     return `${rootNode}/pharmacy_4cs_v2/${subPath}`;
   }
-  function fbSetData(subPath, val) {
+  async function ensureAuthForWrite() {
+    if (window.__firebaseAuthReady) {
+      await window.__firebaseAuthReady;
+    }
+  }
+  async function fbSetData(subPath, val) {
+    await ensureAuthForWrite();
     if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).set(val);
     if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).set(val);
     return Promise.resolve();
   }
-  function fbUpdateData(subPath, val) {
+  async function fbUpdateData(subPath, val) {
+    await ensureAuthForWrite();
     if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).update(val);
     if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).update(val);
     return Promise.resolve();
   }
-  function fbRemoveData(subPath) {
+  async function fbRemoveData(subPath) {
+    await ensureAuthForWrite();
     if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).remove();
     if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).remove();
     return Promise.resolve();
   }
   function fbListenRoot(cb) {
-    if (typeof db !== "undefined" && db && db.ref) {
-      db.ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}));
-    } else if (window.firebase && firebase.database) {
-      firebase.database().ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}));
+    const attach = () => {
+      if (typeof db !== "undefined" && db && db.ref) {
+        db.ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}), (err) => console.error("P4 RTDB error:", err));
+      } else if (window.firebase && firebase.database) {
+        firebase.database().ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}), (err) => console.error("P4 RTDB error:", err));
+      }
+    };
+    if (typeof window.whenFirebaseReady === "function") {
+      window.whenFirebaseReady(attach);
+    } else {
+      attach();
     }
   }
 
@@ -12027,13 +12080,34 @@ function escapeHtmlSafe(str) {
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      // Tự động dò dòng tiêu đề trong 20 dòng đầu (hỗ trợ cả file tải mẫu từ hệ thống lẫn file KTT-XNT chuẩn)
+      let startRow = 7;
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const line = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
+        if (line.includes("tên thuốc") || (line.includes("hoạt chất") && line.includes("đơn giá"))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx !== -1) {
+        const nextLine = (rows[headerIdx + 1] || []).map(c => String(c || "").toLowerCase()).join(" ");
+        startRow = nextLine.includes("số lượng") ? headerIdx + 2 : headerIdx + 1;
+      }
+
+      const batchUpdates = {};
       let count = 0;
-      for (let r = 8; r < rows.length; r++) {
+      const baseTs = Date.now();
+      for (let r = startRow; r < rows.length; r++) {
         const row = rows[r];
+        if (!row) continue;
         const name = String(row[2] || "").trim();
-        if (!name || name.toLowerCase().includes("tổng cộng") || name.toLowerCase().includes("người lập") || name.toLowerCase() === "tên thuốc") continue;
-        const id = "IN_" + Date.now() + "_" + r;
-        await fbSetData(`inTender/${activeFac}/${id}`, {
+        const nameLow = name.toLowerCase();
+        const col0Low = String(row[0] || "").trim().toLowerCase();
+        if (!name || col0Low.startsWith("tổng cộng") || nameLow.includes("tổng cộng") || nameLow.includes("người lập") || nameLow === "tên thuốc" || nameLow === "tên thuốc / ttb") continue;
+        const id = "IN_" + baseTs + "_" + r;
+        const itemObj = {
           id, type: "Thuốc trong thầu",
           active: String(row[1] || "").trim(),
           name,
@@ -12048,13 +12122,24 @@ function escapeHtmlSafe(str) {
           expQty: Number(row[13]) || 0,
           minStock: 20,
           note: String(row[17] || "").trim()
-        });
+        };
+        batchUpdates[id] = itemObj;
         count++;
       }
+
+      if (count === 0) {
+        alert("Không tìm thấy dòng thuốc hợp lệ trong file Excel Trong thầu! Hãy kiểm tra lại cột Tên thuốc (cột C).");
+        return;
+      }
+
+      await fbUpdateData(`inTender/${activeFac}`, batchUpdates);
+      p4State.inTender[activeFac] = Object.assign({}, p4State.inTender[activeFac] || {}, batchUpdates);
+      refreshAllP4Views();
       await pushCloudLog(activeFac, "Trong thầu", "Up Excel Trong Thầu", `${count} mặt hàng`, count, file.name);
+      if (typeof showToast === "function") showToast(`Đã nạp thành công ${count} mặt hàng Trong thầu vào ${FAC_NAMES[activeFac]}!`);
       alert(`Đã nạp thành công ${count} mặt hàng Trong thầu vào ${FAC_NAMES[activeFac]}!`);
     } catch (err) {
-      alert("Lỗi đọc file Excel Trong thầu: " + err.message);
+      alert("Lỗi đọc / lưu file Excel Trong thầu: " + err.message);
     } finally {
       e.target.value = "";
     }
@@ -12106,20 +12191,35 @@ function escapeHtmlSafe(str) {
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets["Danh_Muc_Nhap_Kho"] || wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-      let count = 0;
 
-      for (let r = 1; r < rows.length; r++) {
+      // Tự động tìm dòng tiêu đề trong 15 dòng đầu
+      let startRow = 1;
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        const line = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
+        if (line.includes("ten_thuoc_ttb") || line.includes("ma_kho")) {
+          startRow = i + 1;
+          break;
+        }
+      }
+
+      const groupedUpdates = {};
+      let count = 0;
+      const baseTs = Date.now();
+
+      for (let r = startRow; r < rows.length; r++) {
         const row = rows[r];
+        if (!row) continue;
         const name = String(row[4] || "").trim();
-        if (!name || name.toLowerCase() === "ten_thuoc_ttb") continue;
+        const nameLow = name.toLowerCase();
+        if (!name || nameLow === "ten_thuoc_ttb" || nameLow.includes("tổng cộng") || nameLow.includes("người lập")) continue;
 
         const rowFacRaw = normalizeFacCode(row[0]);
         const targetFac = (isLeaderOrTotalPharm() && ["TSC", "CS1", "CS2", "CS3", "KHO_TONG"].includes(rowFacRaw))
           ? rowFacRaw
           : activeFac;
 
-        const id = "OUT_" + Date.now() + "_" + r;
-        await fbSetData(`outTender/${targetFac}/${id}`, {
+        const id = "OUT_" + baseTs + "_" + r;
+        const itemObj = {
           id,
           facCode: targetFac,
           source: String(row[1] || "NGOAI_THAU").trim(),
@@ -12132,13 +12232,27 @@ function escapeHtmlSafe(str) {
           lot: String(row[8] || `LO-${targetFac}`).trim(),
           exp: formatExcelDate(row[9]),
           minStock: Number(row[10]) || 0
-        });
+        };
+        if (!groupedUpdates[targetFac]) groupedUpdates[targetFac] = {};
+        groupedUpdates[targetFac][id] = itemObj;
         count++;
       }
+
+      if (count === 0) {
+        alert("Không tìm thấy dòng thuốc ngoài thầu hợp lệ! Hãy kiểm tra cột Ten_Thuoc_TTB (cột E) hoặc tải file mẫu Ngoài thầu để đối chiếu.");
+        return;
+      }
+
+      for (const [fc, batch] of Object.entries(groupedUpdates)) {
+        await fbUpdateData(`outTender/${fc}`, batch);
+        p4State.outTender[fc] = Object.assign({}, p4State.outTender[fc] || {}, batch);
+      }
+      refreshAllP4Views();
       await pushCloudLog(activeFac, "Ngoài thầu", "Up Excel Ngoài Thầu (11 cột)", `${count} mặt hàng`, count, file.name);
+      if (typeof showToast === "function") showToast(`Đã nạp thành công ${count} mặt hàng Ngoài thầu từ "${file.name}"!`);
       alert(`Đã nạp thành công ${count} mặt hàng Ngoài thầu từ file "${file.name}"!`);
     } catch (err) {
-      alert("Lỗi đọc file Excel Ngoài thầu: " + err.message);
+      alert("Lỗi đọc / lưu file Excel Ngoài thầu: " + err.message);
     } finally {
       e.target.value = "";
     }
