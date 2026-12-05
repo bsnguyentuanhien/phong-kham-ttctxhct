@@ -723,6 +723,40 @@
   overflow-y: auto;
   padding-right: 4px;
 }
+
+    /* === SENIOR PATCH: CHUẨN HÓA IN ẤN & CHỐNG TRÀN BẢNG DƯỢC === */
+    @media print {
+      body, html {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .sidebar, .topbar, .no-print, .modal-backdrop, button, .btn {
+        display: none !important;
+      }
+      .main-content, #main-content, .content-area {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 5px 6px !important;
+        font-size: 11px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1125,7 +1159,8 @@
       <button type="button" class="mobile-nav-pill" data-tab="ytcc">YTCC & ATTP</button>
       <button type="button" class="mobile-nav-pill" data-tab="shift-handover">Giao ban 24/24</button>
       <button type="button" class="mobile-nav-pill" data-tab="approvals">Trình ký 3 cấp</button>
-      <button type="button" class="mobile-nav-pill" data-tab="pharmacy">5 Kho Dược</button>
+      <button type="button" class="mobile-nav-pill" data-tab="central-pharmacy">Kho Dược Tổng (XNT)</button>
+<button type="button" class="mobile-nav-pill" data-tab="pharmacy">Kho Dược 4 Cơ Sở</button>
       <button type="button" class="mobile-nav-pill" data-tab="allowance-70">Phụ cấp 70%</button>
       <button type="button" class="mobile-nav-pill" data-tab="staff">Nhân sự</button>
 <button type="button" class="mobile-nav-pill" data-tab="health-records">Hồ sơ SK 4 CS</button>
@@ -1140,7 +1175,8 @@
         <div class="nav-item" data-tab="ytcc"><i class="fa-solid fa-shield-virus"></i> YTCC, ATTP & Tiêm chủng <span class="badge-live" id="badge-ytcc-count">Dự phòng</span></div>
         <div class="nav-item" data-tab="shift-handover"><i class="fa-solid fa-clipboard-list"></i> Giao Ban Tua Trực 24/24 <span class="badge-live" id="badge-shift-count">Ca trực</span></div>
         <div class="nav-item" data-tab="approvals"><i class="fa-solid fa-file-signature"></i> Trình ký Chuyển viện / Tiêm <span class="badge-live" id="badge-pending-approvals">3 Cấp</span></div>
-        <div class="nav-item" data-tab="pharmacy"><i class="fa-solid fa-pills"></i> Dược Tổng, 4 Kho & Thu hồi <span class="badge-live" id="badge-low-stock-nav">5 Kho</span></div>
+        <div class="nav-item" data-tab="central-pharmacy"><i class="fa-solid fa-warehouse"></i> Kho Dược Tổng (XNT 2026) <span class="badge-live" id="badge-central-pharm" style="background:#fef3c7;color:#b45309;">Kho Tổng</span></div>
+<div class="nav-item" data-tab="pharmacy"><i class="fa-solid fa-pills"></i> Kho Dược 4 Cơ Sở &amp; Thu hồi <span class="badge-live" id="badge-low-stock-nav">4 Kho CS</span></div>
 
         <div class="nav-label">Báo Cáo & Quản Trị Phòng</div>
         <div class="nav-item" data-tab="allowance-70"><i class="fa-solid fa-chart-pie"></i> Thống kê Chuyên môn 70% <span class="badge-live" style="background:#fef3c7;color:#b45309;">Phụ cấp</span></div>
@@ -1461,7 +1497,7 @@
             </div>
           </div>
         </div>
-        <!-- ================= TAB 2: PHIẾU CHĂM SÓC ĐIỀU DƯỠNG & Y LỆNH NỐI TIẾP THEO BỆNH NHÂN ================= -->
+<!-- ================= TAB 2: PHIẾU CHĂM SÓC ĐIỀU DƯỠNG & Y LỆNH NỐI TIẾP THEO BỆNH NHÂN ================= -->
         <div id="view-nursing-orders" style="display:none;">
           <div class="card" style="border:2px solid #0284c7; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
             <div class="card-header">
@@ -2266,302 +2302,581 @@
             <div id="approvals-list-container"></div>
           </div>
         </div>
-
-        <!-- ================= TAB 7: DƯỢC TỔNG, KHÓA QUYỀN THEO CƠ SỞ & THU HỒI Y LỆNH THUỐC ================= -->
-        <div id="view-pharmacy" style="display:none;">
-          <div class="alert-banner" id="low-stock-banner" style="display:none;">
-            <h4><i class="fa-solid fa-bell fa-shake"></i> CẢNH BÁO TỰ ĐỘNG GỬI VỀ DƯỢC TỔNG: CÁC CƠ SỞ ĐANG THIẾU / HẾT THUỐC & TRANG THIẾT BỊ</h4>
-            <div style="font-size:12.5px;">Kho từng cơ sở hoạt động độc lập. Vui lòng xuất điều phối từ <strong>Kho Dược Tổng</strong> về cơ sở bị thiếu bên dưới:</div>
-            <div class="alert-tags" id="low-stock-tags"></div>
-          </div>
-
-          <div class="card" id="recalled-drugs-card" style="display:none; border:1.5px solid #f87171; background:#fffafa;">
-            <div class="card-header">
-              <h2 style="color:#b91c1c;"><i class="fa-solid fa-rotate-left"></i> Cảnh Báo Y Lệnh Thuốc Thu Hồi Về Kho (Không trừ tồn kho • Chờ Lãnh đạo Phòng kiểm tra & Xóa)</h2>
-            </div>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Thời gian thu hồi</th>
-                    <th>Kho hoàn trả</th>
-                    <th>Tên thuốc & SL hoàn kho</th>
-                    <th>Đối tượng / Y lệnh gốc</th>
-                    <th>Người báo thu hồi</th>
-                    <th>Thao tác (Lãnh đạo Phòng)</th>
-                  </tr>
-                </thead>
-                <tbody id="recalled-drugs-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="pharm-permission-banner" style="background:#eff6ff; border:1.5px solid #93c5fd; padding:11px 15px; border-radius:12px; margin-bottom:16px; font-size:12.5px; color:#1e40af;"></div>
-
-          <div class="card" style="border:1.5px solid #7dd3fc; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-bolt"></i> Nhập Nhanh Hàng Loạt Nhiều Thuốc (Phân quyền chặt theo Kho Cơ sở)</h2>
-              <div style="display:flex; gap:6px;">
-                <button type="button" id="btn-add-batch-row" class="btn-sm btn-outline"><i class="fa-solid fa-plus"></i> Thêm dòng</button>
-                <button type="button" id="btn-save-batch-import" class="btn-sm btn-blue" style="padding:7px 14px;"><i class="fa-solid fa-cloud-arrow-up"></i> Lưu Toàn Bộ Bảng Nhập Nhanh</button>
+<!-- ================= TAB KHO DƯỢC TỔNG (CHUẨN MẪU EXCEL KTT - XNT - 2026) ================= -->
+        <div id="view-central-pharmacy" style="display:none;">
+          <div class="card" style="border:2px solid #0284c7; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
+            <div class="card-header" style="border-bottom:1.5px solid #bae6fd; padding-bottom:12px;">
+              <div>
+                <h2 style="font-size:17px; color:#0369a1;"><i class="fa-solid fa-warehouse"></i> KHO DƯỢC TỔNG — BÁO CÁO XUẤT NHẬP TỒN THUỐC &amp; TTB TRONG THẦU (KTT - XNT 2026)</h2>
+                <div style="font-size:12.5px; color:#475569; margin-top:3px;">
+                  Hiển thị &amp; công thức tính chuẩn 100% theo mẫu <strong>KTT - XNT - 2026</strong> • Đồng bộ đẩy hàng trực tiếp về Kho 4 Cơ sở
+                </div>
               </div>
-            </div>
-            <datalist id="quick-drug-catalog-list"></datalist>
-            <div style="overflow-x:auto;">
-              <table class="batch-grid-table">
-                <thead>
-                  <tr>
-                    <th style="width:36px;">#</th>
-                    <th style="width:125px;">Mã hàng (Tự sinh)</th>
-                    <th>Tên Thuốc / Trang thiết bị (Gõ để chọn nhanh)</th>
-                    <th style="width:85px;">Loại</th>
-                    <th style="width:70px;">ĐVT</th>
-                    <th style="width:85px;">+ Kho Tổng</th>
-                    <th style="width:75px;">+ TSC</th>
-                    <th style="width:75px;">+ CS1</th>
-                    <th style="width:75px;">+ CS2</th>
-                    <th style="width:75px;">+ CS3</th>
-                  </tr>
-                </thead>
-                <tbody id="batch-import-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="grid-equal">
-            <div class="card">
-              <div class="card-header">
-                <h2><i class="fa-solid fa-truck-medical"></i> 1. Nhập Lẻ 1 Mặt Hàng (Kèm Số Lô & HSD)</h2>
-              </div>
-              <form id="import-total-form">
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label>Nơi nhập trực tiếp (Theo quyền tài khoản) *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-warehouse"></i>
-                      <select id="imp-target-wh"></select>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>Phân loại *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-layer-group"></i>
-                      <select id="imp-category">
-                        <option value="Thuốc">Thuốc điều trị</option>
-                        <option value="Trang thiết bị">Trang thiết bị / Vật tư y tế</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label>Tên Thuốc / Trang thiết bị (Gõ gợi ý nhanh) *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-capsules"></i>
-                      <input type="text" id="imp-name" list="quick-drug-catalog-list" placeholder="Gõ tên thuốc (Tự điền mã & ĐVT)..." required />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>Mã hàng (Tự động tạo nếu để trống)</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-barcode"></i>
-                      <input type="text" id="imp-code" placeholder="Tự động sinh mã..." />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-row-3">
-                  <div class="form-group">
-                    <label>Đơn vị tính *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-scale-balanced"></i>
-                      <input type="text" id="imp-unit" value="Viên" placeholder="Viên, Hộp, Cái..." required />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>Số lượng nhập *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-plus"></i>
-                      <input type="number" id="imp-qty" min="1" placeholder="100" required />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>Mức cảnh báo *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-bell"></i>
-                      <input type="number" id="imp-min" min="1" value="20" required />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label>Số lô sản xuất</label>
-                    <div class="input-wrap"><i class="fa-solid fa-hashtag"></i><input type="text" id="imp-lot" placeholder="VD: LOT2026A" /></div>
-                  </div>
-                  <div class="form-group">
-                    <label>Hạn sử dụng</label>
-                    <div class="input-wrap"><i class="fa-regular fa-calendar"></i><input type="date" id="imp-exp" /></div>
-                  </div>
-                </div>
-
-                <button type="submit" class="btn-primary"><i class="fa-solid fa-warehouse"></i> Xác Nhận Nhập Kho</button>
-              </form>
-            </div>
-
-            <div class="card" id="distribute-card-box">
-              <div class="card-header">
-                <h2><i class="fa-solid fa-share-from-square"></i> 2. Dược Tổng: Xuất Chia Thuốc & TTB về 4 Cơ sở</h2>
-              </div>
-              <form id="distribute-form">
-                <div class="form-group">
-                  <label>Chọn mặt hàng từ Kho Dược Tổng *</label>
-                  <div class="input-wrap">
-                    <i class="fa-solid fa-box-open"></i>
-                    <select id="dist-item-code" required>
-                      <option value="">-- Chọn thuốc hoặc trang thiết bị trong Kho Tổng --</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label>Cơ sở nhận hàng (Kho độc lập) *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-hospital"></i>
-                      <select id="dist-target-fac">
-                        <option value="TSC">Trụ sở chính (Kho TSC)</option>
-                        <option value="CS1">Cơ sở 1 (Kho CS1)</option>
-                        <option value="CS2">Cơ sở 2 (Kho CS2)</option>
-                        <option value="CS3">Cơ sở 3 (Kho CS3)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label>Số lượng xuất chia *</label>
-                    <div class="input-wrap">
-                      <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                      <input type="number" id="dist-qty" min="1" placeholder="Nhập số lượng xuất..." required />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label>Ghi chú phiếu xuất điều phối</label>
-                  <div class="input-wrap">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <input type="text" id="dist-note" placeholder="VD: Cấp định kỳ tháng 11 / Cấp bù khẩn cấp" />
-                  </div>
-                </div>
-
-                <div id="dist-permission-note" style="background:#f0f9ff; border:1px solid #bae6fd; padding:11px 14px; border-radius:12px; font-size:12.5px; color:#0369a1; margin-bottom:14px;">
-                  <i class="fa-solid fa-shield-halved"></i> <strong>Quyền xuất điều phối Kho Tổng:</strong> Chỉ tài khoản được phân quyền <strong>Dược tổng</strong> hoặc <strong>Lãnh đạo phòng</strong> mới được xuất chia từ Kho Tổng về 4 cơ sở.
-                </div>
-
-                <button type="submit" id="btn-submit-distribute" class="btn-primary" style="background:linear-gradient(135deg, #0d9488, #0284c7);">
-                  <i class="fa-solid fa-paper-plane"></i> Xác nhận Xuất Chia về Cơ sở
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card" style="border:1.5px solid #99f6e4;">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-file-contract"></i> 3. Báo Cáo Sử Dụng Thuốc & Tồn Kho Cuối Ngày / Cuối Tuần / Cuối Tháng</h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="rep-wh-select" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700;">
-                  <option value="ALL_4CS">Tổng hợp 4 Kho Cơ sở</option>
-                  <option value="KHO_TONG">Kho Dược Tổng</option>
-                  <option value="TSC">Kho Trụ sở chính</option>
-                  <option value="CS1">Kho Cơ sở 1</option>
-                  <option value="CS2">Kho Cơ sở 2</option>
-                  <option value="CS3">Kho Cơ sở 3</option>
-                </select>
-                <select id="rep-period-select" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700;">
-                  <option value="DAY">Báo cáo Cuối Ngày (Hôm nay)</option>
-                  <option value="WEEK">Báo cáo Cuối Tuần (7 ngày qua)</option>
-                  <option value="MONTH">Báo cáo Cuối Tháng (Tháng hiện tại)</option>
-                </select>
-                <button type="button" id="btn-print-drug-report" class="btn-sm btn-teal" style="padding:8px 13px;">
-                  <i class="fa-solid fa-print"></i> In Báo Cáo Ký Xác Nhận (Tua trực / Dược CS / Dược Tổng)
+                <label id="btn-upload-ktt-label" class="btn-sm btn-blue" style="padding:8px 13px; cursor:pointer; margin:0;">
+                  <i class="fa-solid fa-file-import"></i> Up File Excel Ktt - XNT 2026
+                  <input type="file" id="input-upload-ktt-excel" accept=".xlsx,.xls" style="display:none;" />
+                </label>
+                <button type="button" id="btn-download-ktt-excel" class="btn-sm btn-success" style="padding:8px 13px;">
+                  <i class="fa-solid fa-file-excel"></i> Tải File Excel Ktt - XNT 2026 (Lưu Đám Mây)
+                </button>
+                <button type="button" id="btn-print-ktt-report" class="btn-sm btn-teal" style="padding:8px 13px;">
+                  <i class="fa-solid fa-print"></i> In Báo Cáo Chung (Mẫu XNT)
                 </button>
               </div>
             </div>
-            <div id="rep-duty-info-bar" style="background:#f0fdfa; border:1px solid #99f6e4; padding:9px 12px; border-radius:10px; font-size:12.5px; color:#0f766e; margin-bottom:10px;"></div>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>STT</th>
-                    <th>Mã hàng</th>
-                    <th>Tên Thuốc / Vật tư</th>
-                    <th>ĐVT</th>
-                    <th>Tồn đầu kỳ</th>
-                    <th>Nhập trong kỳ</th>
-                    <th>Sử dụng / Xuất trong kỳ</th>
-                    <th>Tồn cuối kỳ thực tế</th>
-                  </tr>
-                </thead>
-                <tbody id="drug-report-tbody"></tbody>
-              </table>
-            </div>
-          </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-cubes"></i> 4. Bảng Giám Sát Tồn Kho Độc Lập 5 Kho (Thời gian thực)</h2>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <select id="filter-inv-cat" style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px;">
-                  <option value="ALL">Tất cả (Thuốc + Trang thiết bị)</option>
-                  <option value="Thuốc">Chỉ xem Thuốc điều trị</option>
-                  <option value="Trang thiết bị">Chỉ xem Trang thiết bị / Vật tư</option>
-                </select>
-                <input type="text" id="search-inv" placeholder="Tìm mã, tên thuốc, thiết bị..." style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; width:230px;" />
+            <div id="central-pharm-perm-banner" style="background:#eff6ff; border:1px solid #93c5fd; padding:9px 13px; border-radius:10px; font-size:12.5px; color:#1e40af; margin-bottom:12px;"></div>
+
+            <!-- Thông tin kỳ báo cáo & 4 chức danh ký duyệt chuẩn mẫu KTT-XNT-2026 -->
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
+              <div class="form-row-6" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Kỳ báo cáo (Tháng/Năm)</label>
+                  <input type="text" id="ktt-meta-month" value="Tháng 11/2026" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Từ ngày đến ngày</label>
+                  <input type="text" id="ktt-meta-range" value="(từ 30/10/2026 đến 27/11/2026)" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Người lập báo cáo</label>
+                  <input type="text" id="ktt-sign-creator" value="Nguyễn Phương Thảo" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Trưởng phòng YT-PHCN</label>
+                  <input type="text" id="ktt-sign-head" value="Nguyễn Tuấn Hiền" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Kế toán</label>
+                  <input type="text" id="ktt-sign-accountant" value="Hồ Hoàng Na" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Giám đốc</label>
+                  <input type="text" id="ktt-sign-director" value="Hồ Thanh Hải" />
+                </div>
+              </div>
+              <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+                <button type="button" id="btn-save-ktt-meta" class="btn-sm btn-outline"><i class="fa-solid fa-floppy-disk"></i> Lưu thông tin kỳ báo cáo &amp; chữ ký</button>
               </div>
             </div>
 
-            <div class="sub-tabs" id="warehouse-tabs">
-              <button type="button" class="sub-tab active" data-wh="ALL_COMPARE">Bảng đối chiếu 5 Kho cùng lúc</button>
-              <button type="button" class="sub-tab" data-wh="KHO_TONG">Kho Dược Tổng</button>
-              <button type="button" class="sub-tab" data-wh="TSC">Kho Trụ sở chính</button>
-              <button type="button" class="sub-tab" data-wh="CS1">Kho Cơ sở 1</button>
-              <button type="button" class="sub-tab" data-wh="CS2">Kho Cơ sở 2</button>
-              <button type="button" class="sub-tab" data-wh="CS3">Kho Cơ sở 3</button>
+            <!-- Form Thêm / Chỉnh sửa từng mặt hàng Kho Dược Tổng -->
+            <form id="ktt-item-form" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
+              <input type="hidden" id="ktt-edit-id" />
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong id="ktt-form-title" style="font-size:13px; color:#0369a1;"><i class="fa-solid fa-circle-plus"></i> Thêm Mới / Nhập Kho Dược Tổng (Thuốc Trong Thầu &amp; TTB)</strong>
+                <button type="button" id="btn-ktt-cancel-edit" class="btn-sm btn-warning" style="display:none;">Hủy chỉnh sửa</button>
+              </div>
+              <div class="form-row-6">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Phân loại</label>
+                  <select id="ktt-f-category">
+                    <option value="Thuốc">Thuốc trong thầu</option>
+                    <option value="Trang thiết bị">Trang thiết bị / VTYT</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Hoạt chất *</label>
+                  <input type="text" id="ktt-f-active" placeholder="VD: Amoxicilin" required />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Tên thuốc / TTB *</label>
+                  <input type="text" id="ktt-f-name" placeholder="VD: Amoxicilin 500mg" required />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Hàm lượng</label>
+                  <input type="text" id="ktt-f-strength" placeholder="VD: 500mg" />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Đơn vị tính *</label>
+                  <input type="text" id="ktt-f-unit" value="Viên" required />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Số đăng ký</label>
+                  <input type="text" id="ktt-f-regno" placeholder="VD: VD-24579-16" />
+                </div>
+              </div>
+              <div class="form-row-6" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Lô sản xuất</label>
+                  <input type="text" id="ktt-f-lot" placeholder="VD: 5626" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Hạn sử dụng</label>
+                  <input type="text" id="ktt-f-exp" placeholder="dd/mm/yyyy" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Đơn giá (VNĐ) *</label>
+                  <input type="number" id="ktt-f-price" min="0" step="any" value="0" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>SL Tồn đầu kì *</label>
+                  <input type="number" id="ktt-f-open-qty" min="0" step="any" value="0" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>SL Nhập trong kì *</label>
+                  <input type="number" id="ktt-f-in-qty" min="0" step="any" value="0" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>SL Xuất &amp; Ghi chú</label>
+                  <div style="display:flex; gap:5px;">
+                    <input type="number" id="ktt-f-out-qty" min="0" step="any" value="0" style="width:42%;" title="Số lượng xuất" />
+                    <input type="text" id="ktt-f-note" placeholder="Ghi chú..." style="width:58%;" />
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+                <button type="submit" id="btn-ktt-save-item" class="btn-sm btn-blue" style="padding:8px 18px; font-size:13px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Lưu Mặt Hàng Vào Kho Dược Tổng
+                </button>
+              </div>
+            </form>
+
+            <!-- Thanh tìm kiếm & lọc -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="ktt-search-input" placeholder="Tìm hoạt chất, tên thuốc, SĐK, lô SX..." style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:9px; width:280px; font-size:12.5px;" />
+                <select id="ktt-filter-cat" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px;">
+                  <option value="ALL">Tất cả (Thuốc trong thầu + TTB)</option>
+                  <option value="Thuốc">Chỉ Thuốc trong thầu</option>
+                  <option value="Trang thiết bị">Chỉ Trang thiết bị / VTYT</option>
+                </select>
+              </div>
+              <div id="ktt-summary-pill" style="font-size:12.5px; font-weight:700; color:#0369a1;"></div>
             </div>
 
-            <div style="overflow-x:auto;">
-              <table>
-                <thead id="inv-table-head"></thead>
-                <tbody id="inv-table-body"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-file-invoice"></i> 5. Lịch sử Nhập Kho, Xuất Chia & Cấp Phát Thuốc (Có nút Thu hồi về kho không trừ kho)</h2>
-            </div>
-            <div style="overflow-x:auto; max-height:340px;">
-              <table>
+            <!-- Bảng Excel KTT - XNT - 2026 chuẩn 18 cột + cột Thao tác -->
+            <div style="overflow-x:auto; border:1.5px solid #94a3b8; border-radius:10px;">
+              <table id="ktt-xnt-table" style="font-size:12px; min-width:1480px;">
                 <thead>
                   <tr>
-                    <th>Thời gian</th>
-                    <th>Loại phiếu</th>
-                    <th>Mã & Tên Thuốc / TTB</th>
-                    <th>Số lượng</th>
-                    <th>Từ kho &rarr; Đến kho</th>
-                    <th>Người thực hiện</th>
-                    <th>Thao tác</th>
+                    <th rowspan="2" style="text-align:center; border:1px solid #94a3b8; width:42px;">Số TT</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Hoạt chất</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Tên thuốc / TTB</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Hàm lượng</th>
+                    <th rowspan="2" style="text-align:center; border:1px solid #94a3b8;">ĐVT</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Số đăng ký</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Lô SX</th>
+                    <th rowspan="2" style="text-align:center; border:1px solid #94a3b8;">Hạn SD</th>
+                    <th rowspan="2" style="text-align:right; border:1px solid #94a3b8;">Đơn giá</th>
+                    <th colspan="2" style="text-align:center; background:#e0f2fe; border:1px solid #94a3b8;">Tồn đầu kì</th>
+                    <th colspan="2" style="text-align:center; background:#dcfce7; border:1px solid #94a3b8;">Nhập</th>
+                    <th colspan="2" style="text-align:center; background:#fef3c7; border:1px solid #94a3b8;">Xuất</th>
+                    <th colspan="2" style="text-align:center; background:#e0e7ff; border:1px solid #94a3b8;">Tồn cuối kì</th>
+                    <th rowspan="2" style="border:1px solid #94a3b8;">Ghi chú</th>
+                    <th rowspan="2" style="text-align:center; border:1px solid #94a3b8; background:#f1f5f9; min-width:195px;">Thao tác Kho Tổng</th>
+                  </tr>
+                  <tr>
+                    <th style="text-align:right; background:#f0f9ff; border:1px solid #94a3b8;">Số lượng</th>
+                    <th style="text-align:right; background:#f0f9ff; border:1px solid #94a3b8;">Thành tiền</th>
+                    <th style="text-align:right; background:#f0fdf4; border:1px solid #94a3b8;">Số lượng</th>
+                    <th style="text-align:right; background:#f0fdf4; border:1px solid #94a3b8;">Thành tiền</th>
+                    <th style="text-align:right; background:#fffbeb; border:1px solid #94a3b8;">Số lượng</th>
+                    <th style="text-align:right; background:#fffbeb; border:1px solid #94a3b8;">Thành tiền</th>
+                    <th style="text-align:right; background:#eef2ff; border:1px solid #94a3b8;">Số lượng</th>
+                    <th style="text-align:right; background:#eef2ff; border:1px solid #94a3b8;">Thành tiền</th>
                   </tr>
                 </thead>
-                <tbody id="inv-history-body"></tbody>
+                <tbody id="ktt-xnt-tbody"></tbody>
+                <tfoot id="ktt-xnt-tfoot"></tfoot>
               </table>
             </div>
           </div>
         </div>
 
+        <!-- MODAL ĐẨY THUỐC / TTB TỪ KHO DƯỢC TỔNG VỀ 4 CƠ SỞ -->
+        <div id="ktt-push-facility-modal" class="modal-backdrop" style="z-index:130;">
+          <div class="modal-card" style="max-width:500px; border-color:#0d9488;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3 style="font-size:16px; color:#0f766e;"><i class="fa-solid fa-truck-fast"></i> Đẩy Thuốc / TTB Từ Kho Dược Tổng Về Cơ Sở</h3>
+              <button type="button" class="btn-sm btn-outline" onclick="document.getElementById('ktt-push-facility-modal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="ktt-push-item-info" style="background:#f0fdfa; border:1px solid #99f6e4; padding:10px 12px; border-radius:10px; font-size:12.5px; color:#0f766e; margin-bottom:12px;"></div>
+            <form id="ktt-push-facility-form">
+              <input type="hidden" id="ktt-push-item-id" />
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Chọn Cơ sở nhận hàng *</label>
+                  <select id="ktt-push-target-fac" required>
+                    <option value="Trụ sở chính">Trụ sở chính (Kho TSC)</option>
+                    <option value="Cơ sở 1">Cơ sở 1 (Kho CS1)</option>
+                    <option value="Cơ sở 2">Cơ sở 2 (Kho CS2)</option>
+                    <option value="Cơ sở 3">Cơ sở 3 (Kho CS3)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Số lượng đẩy về cơ sở *</label>
+                  <input type="number" id="ktt-push-qty" min="1" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Ghi chú phiếu điều phối</label>
+                <input type="text" id="ktt-push-note" placeholder="VD: Xuất cấp định kỳ tháng 11/2026..." />
+              </div>
+              <button type="submit" class="btn-primary" style="background:linear-gradient(135deg, #0d9488, #0284c7);">
+                <i class="fa-solid fa-paper-plane"></i> Xác Nhận Đẩy Về Cơ Sở &amp; Trừ Tồn Kho Tổng
+              </button>
+            </form>
+          </div>
+        </div>
+<!-- ================= TAB 7: QUẢN LÝ DƯỢC TỔNG & 4 CƠ SỞ (TRONG THẦU XNT + NGOÀI THẦU 11 CỘT) ================= -->
+<div id="view-pharmacy" style="display:none;">
+  <style>
+    .p4-fac-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:14px; border:1.5px solid #cbd5e1; }
+    .p4-fac-btn { padding:9px 15px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff; font-weight:700; font-size:13px; color:#334155; cursor:pointer; display:flex; align-items:center; gap:7px; }
+    .p4-fac-btn.active { background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; border-color:#0369a1; box-shadow:0 3px 10px rgba(2,132,199,.25); }
+    .p4-badge-new { background:#ef4444; color:#fff; font-size:11px; padding:1px 7px; border-radius:99px; font-weight:800; }
+    .p4-excel-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f0f9ff; border:1.5px solid #7dd3fc; padding:10px 12px; border-radius:12px; margin-bottom:12px; }
+    .p4-btn { padding:8px 13px; border-radius:9px; border:none; font-weight:700; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:#fff; }
+    .p4-btn-blue { background:#0284c7; }
+    .p4-btn-indigo { background:#4338ca; }
+    .p4-btn-green { background:#16a34a; }
+    .p4-btn-teal { background:#0d9488; }
+    .p4-btn-amber { background:#d97706; }
+    .p4-btn-red { background:#dc2626; }
+    .p4-btn-sm { padding:4px 8px; font-size:11.5px; border-radius:6px; }
+    .p4-mode-tabs { display:flex; gap:8px; margin-bottom:12px; border-bottom:2px solid #e2e8f0; padding-bottom:10px; flex-wrap:wrap; }
+    .p4-mode-btn { padding:8px 15px; border-radius:9px; border:1.5px solid #cbd5e1; background:#f1f5f9; font-weight:700; font-size:13px; color:#475569; cursor:pointer; }
+    .p4-mode-btn.active { background:#0f766e; color:#fff; border-color:#0f766e; }
+    .p4-box { background:#fff; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+    .p4-grid-6 { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:9px; }
+    .p4-field label { display:block; font-size:11.5px; font-weight:700; color:#334155; margin-bottom:3px; }
+    .p4-field input, .p4-field select { width:100%; padding:7px 9px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px; box-sizing:border-box; }
+    .p4-xnt-wrap { overflow-x:auto; border:1.5px solid #93c5fd; border-radius:12px; background:#fff; max-height:540px; }
+    .p4-xnt-table { width:100%; border-collapse:collapse; font-size:12px; min-width:1420px; }
+    .p4-xnt-table th { background:#1e3a8a; color:#fff; font-weight:700; border:1px solid #93c5fd; padding:7px 6px; text-align:center; position:sticky; top:0; z-index:2; }
+    .p4-xnt-table.in-tender-theme th { background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+    .p4-xnt-table td { border:1px solid #cbd5e1; padding:6px 7px; vertical-align:middle; }
+    .p4-xnt-table tr.p4-zero-row { background:#fef3c7 !important; }
+    .p4-xnt-table tr.p4-expired-row { background:#fee2e2 !important; }
+    .p4-th-dk { background:#dbeafe !important; }
+    .p4-th-nhap { background:#dcfce7 !important; color:#14532d !important; }
+    .p4-th-xuat { background:#fef9c3 !important; color:#713f12 !important; }
+    .p4-th-ck { background:#e0e7ff !important; color:#312e81 !important; }
+    .p4-perm-ok { background:#eff6ff; border:1.5px solid #93c5fd; color:#1e40af; padding:10px 14px; border-radius:11px; font-size:12.5px; margin-bottom:12px; }
+    .p4-perm-lock { background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; padding:10px 14px; border-radius:11px; font-size:12.5px; margin-bottom:12px; }
+    .p4-pull-banner { background:#ecfdf5; border:1.5px solid #34d399; color:#065f46; padding:11px 14px; border-radius:12px; margin-bottom:12px; display:none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #p4-print-area, #p4-print-area * { visibility: visible !important; }
+      #p4-print-area { position:absolute; left:0; top:0; width:100%; background:#fff; padding:10px; }
+    }
+  </style>
+
+  <!-- 1. THANH CHỌN KHO: DƯỢC TỔNG + 4 CƠ SỞ -->
+  <div class="p4-fac-bar" id="p4-facility-selector">
+    <button type="button" class="p4-fac-btn" data-fac="KHO_TONG"><i class="fa-solid fa-warehouse"></i> Kho Dược Tổng</button>
+    <button type="button" class="p4-fac-btn" data-fac="TSC"><i class="fa-solid fa-hospital"></i> Trụ Sở Chính (TSC) <span class="p4-badge-new" id="p4-badge-TSC" style="display:none;">0 mới</span></button>
+    <button type="button" class="p4-fac-btn active" data-fac="CS1"><i class="fa-solid fa-house-medical"></i> Cơ Sở 1 (CS1) <span class="p4-badge-new" id="p4-badge-CS1" style="display:none;">0 mới</span></button>
+    <button type="button" class="p4-fac-btn" data-fac="CS2"><i class="fa-solid fa-house-medical"></i> Cơ Sở 2 (CS2) <span class="p4-badge-new" id="p4-badge-CS2" style="display:none;">0 mới</span></button>
+    <button type="button" class="p4-fac-btn" data-fac="CS3"><i class="fa-solid fa-house-medical"></i> Cơ Sở 3 (CS3) <span class="p4-badge-new" id="p4-badge-CS3" style="display:none;">0 mới</span></button>
+    <!-- [SLOT MỞ RỘNG #1 - HTML] -->
+  </div>
+
+  <!-- 2. THANH UP / TẢI FILE EXCEL RIÊNG BIỆT CHO TRONG THẦU & NGOÀI THẦU -->
+  <div class="p4-excel-bar">
+    <input type="file" id="p4-up-in-file" accept=".xlsx,.xls" style="display:none;" />
+    <input type="file" id="p4-up-out-file" accept=".xlsx,.xls" style="display:none;" />
+
+    <button type="button" id="btn-p4-up-in" class="p4-btn p4-btn-blue"><i class="fa-solid fa-file-arrow-up"></i> Up Excel Trong Thầu (XNT)</button>
+    <button type="button" id="btn-p4-down-in" class="p4-btn p4-btn-teal"><i class="fa-solid fa-file-excel"></i> Tải Mẫu Excel Trong Thầu</button>
+
+    <button type="button" id="btn-p4-up-out" class="p4-btn p4-btn-indigo"><i class="fa-solid fa-cloud-arrow-up"></i> Up Excel Ngoài Thầu (11 Cột)</button>
+    <button type="button" id="btn-p4-down-out" class="p4-btn p4-btn-green"><i class="fa-solid fa-table"></i> Tải Mẫu Excel Ngoài Thầu (Có Hàm)</button>
+
+    <button type="button" id="btn-p4-print-report" class="p4-btn p4-btn-amber"><i class="fa-solid fa-print"></i> In Báo Cáo Định Kỳ</button>
+    <!-- [SLOT MỞ RỘNG #2 - HTML] -->
+  </div>
+
+  <!-- 3. THÔNG BÁO PHÂN QUYỀN CƠ SỞ -->
+  <div id="p4-permission-banner" class="p4-perm-ok"></div>
+<!-- 4. THÔNG BÁO RÚT NHANH KHI DƯỢC TỔNG VỪA PHÂN CHIA MỚI VỀ CƠ SỞ -->
+  <div id="p4-pull-from-total-banner" class="p4-pull-banner">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <strong><i class="fa-solid fa-truck-fast"></i> KHO DƯỢC TỔNG VỪA PHÂN CHIA THUỐC / TTB MỚI CHO CƠ SỞ CỦA BẠN:</strong>
+        <div id="p4-pull-list-text" style="font-size:12.5px; margin-top:4px;"></div>
+      </div>
+      <button type="button" id="btn-p4-pull-all" class="p4-btn p4-btn-green">
+        <i class="fa-solid fa-download"></i> Rút Nhanh Tất Cả Về Kho Cơ Sở
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. CẢNH BÁO MẶT HÀNG DƯỚI MỨC TỒN TỐI THIỂU -->
+  <div class="alert-banner" id="p4-low-stock-alert" style="display:none; margin-bottom:12px;">
+    <h4><i class="fa-solid fa-bell fa-shake"></i> CẢNH BÁO MẶT HÀNG HẾT KHO / DƯỚI MỨC TỒN TỐI THIỂU</h4>
+    <div id="p4-low-stock-tags" class="alert-tags"></div>
+  </div>
+
+  <div class="p4-box">
+    <!-- KỲ BÁO CÁO (NGÀY / TUẦN / THÁNG / QUÝ / 6 THÁNG / NĂM) & CHỮ KÝ -->
+    <div class="p4-grid-6" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;">
+      <div class="p4-field">
+        <label>Định kỳ báo cáo *</label>
+        <select id="p4-period-type">
+          <option value="DAY">Theo Ngày (Hôm nay)</option>
+          <option value="WEEK">Theo Tuần (7 ngày)</option>
+          <option value="MONTH" selected>Theo Tháng</option>
+          <option value="QUARTER">Theo Quý (3 tháng)</option>
+          <option value="HALF_YEAR">Theo 6 Tháng</option>
+          <option value="YEAR">Theo Năm</option>
+        </select>
+      </div>
+      <div class="p4-field">
+        <label>Từ ngày – Đến ngày</label>
+        <input type="text" id="p4-date-range" placeholder="VD: từ 30/10/2026 đến 27/11/2026" />
+      </div>
+      <div class="p4-field">
+        <label>Người lập / Quản lý dược</label>
+        <input type="text" id="p4-sig-creator" value="Nguyễn Phương Thảo" />
+      </div>
+      <div class="p4-field">
+        <label>Trưởng / Phụ trách Y tế</label>
+        <input type="text" id="p4-sig-head" value="Nguyễn Tuấn Hiền" />
+      </div>
+      <div class="p4-field">
+        <label>Kế toán / Thành viên</label>
+        <input type="text" id="p4-sig-accountant" value="Hồ Hoàng Na" />
+      </div>
+      <div class="p4-field">
+        <label>Giám đốc / Phó Giám đốc</label>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="p4-sig-director" value="Hồ Thanh Hải" />
+          <button type="button" id="btn-p4-save-meta" class="p4-btn p4-btn-blue p4-btn-sm" title="Lưu kỳ & chữ ký"><i class="fa-solid fa-floppy-disk"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHUYỂN ĐỔI 3 PHÂN KHU -->
+    <div class="p4-mode-tabs">
+      <button type="button" class="p4-mode-btn active" data-mode="IN_TENDER"><i class="fa-solid fa-file-medical"></i> 1. Thuốc & TTB Trong Thầu (Mẫu XNT)</button>
+      <button type="button" class="p4-mode-btn" data-mode="OUT_TENDER"><i class="fa-solid fa-kit-medical"></i> 2. Thuốc & TTB Ngoài Thầu (Mẫu Excel 11 Cột)</button>
+      <button type="button" class="p4-mode-btn" data-mode="CLOUD_LOGS"><i class="fa-solid fa-cloud"></i> 3. Lịch Sử Xuất Nhập & Hoàn Kho Đám Mây</button>
+      <!-- [SLOT MỞ RỘNG #3 - HTML] -->
+    </div>
+
+    <!-- ================= PHÂN KHU 1: THUỐC & TTB TRONG THẦU (MẪU XNT) ================= -->
+    <div id="p4-panel-in-tender">
+      <div id="p4-form-in-tender-box" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:11px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#0369a1; font-size:13px; margin-bottom:8px;">
+          <i class="fa-solid fa-circle-plus"></i> Thêm Mới / Cập Nhật Thuốc & TTB Trong Thầu (<span class="p4-cur-fac-label">Cơ Sở 1</span>)
+        </div>
+        <input type="hidden" id="p4-in-edit-id" value="" />
+        <div class="p4-grid-6">
+          <div class="p4-field">
+            <label>Phân loại *</label>
+            <select id="p4-in-type">
+              <option value="Thuốc trong thầu">Thuốc trong thầu</option>
+              <option value="TTB trong thầu">Trang thiết bị trong thầu</option>
+            </select>
+          </div>
+          <div class="p4-field"><label>Hoạt chất *</label><input type="text" id="p4-in-active" placeholder="VD: Amoxicilin" /></div>
+          <div class="p4-field"><label>Tên thuốc / TTB *</label><input type="text" id="p4-in-name" placeholder="VD: Amoxicilin 500mg" /></div>
+          <div class="p4-field"><label>Hàm lượng</label><input type="text" id="p4-in-strength" placeholder="VD: 500mg" /></div>
+          <div class="p4-field"><label>Đơn vị tính *</label><input type="text" id="p4-in-unit" value="Viên" /></div>
+          <div class="p4-field"><label>Số đăng ký</label><input type="text" id="p4-in-reg" placeholder="VD: VD-24579-16" /></div>
+          <div class="p4-field"><label>Lô sản xuất</label><input type="text" id="p4-in-lot" placeholder="VD: 5626" /></div>
+          <div class="p4-field"><label>Hạn sử dụng</label><input type="text" id="p4-in-exp" placeholder="dd/mm/yyyy" /></div>
+          <div class="p4-field"><label>Đơn giá (VNĐ) *</label><input type="number" id="p4-in-price" value="0" min="0" /></div>
+          <div class="p4-field"><label>SL Tồn đầu kì *</label><input type="number" id="p4-in-open" value="0" min="0" /></div>
+          <div class="p4-field"><label>SL Nhập trong kì *</label><input type="number" id="p4-in-imp" value="0" min="0" /></div>
+          <div class="p4-field">
+            <label>SL Xuất & Cảnh báo hết kho</label>
+            <div style="display:flex; gap:4px;">
+              <input type="number" id="p4-in-exp-qty" value="0" min="0" title="Số lượng xuất trong kì" />
+              <input type="number" id="p4-in-min" value="20" min="0" title="Mức cảnh báo tồn tối thiểu" style="border-color:#f59e0b;" />
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:9px; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="p4-in-note" placeholder="Ghi chú mặt hàng..." style="flex:1; min-width:220px; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px;" />
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btn-p4-in-cancel-edit" class="p4-btn p4-btn-amber" style="display:none;"><i class="fa-solid fa-xmark"></i> Hủy Sửa</button>
+            <button type="button" id="btn-p4-in-save" class="p4-btn p4-btn-blue"><i class="fa-solid fa-floppy-disk"></i> Lưu Mặt Hàng Trong Thầu</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="p4-in-search" placeholder="Tìm hoạt chất, tên thuốc, SĐK, lô SX..." style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px; width:260px;" />
+          <select id="p4-in-filter" style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px;">
+            <option value="ALL">Tất cả (Thuốc trong thầu + TTB)</option>
+            <option value="Thuốc trong thầu">Chỉ Thuốc trong thầu</option>
+            <option value="TTB trong thầu">Chỉ Trang thiết bị trong thầu</option>
+            <option value="LOW">Chỉ hàng dưới mức cảnh báo hết kho</option>
+          </select>
+        </div>
+        <div id="p4-in-summary" style="font-weight:800; color:#0369a1; font-size:13px;">Tổng số dòng: 0 • Tổng giá trị tồn cuối kỳ: 0 VNĐ</div>
+      </div>
+
+      <div class="p4-xnt-wrap">
+        <table class="p4-xnt-table in-tender-theme">
+          <thead>
+            <tr>
+              <th rowspan="2" style="width:40px;">STT</th>
+              <th rowspan="2">Hoạt chất</th>
+              <th rowspan="2">Tên thuốc / TTB</th>
+              <th rowspan="2">Hàm lượng</th>
+              <th rowspan="2">ĐVT</th>
+              <th rowspan="2">Số đăng ký</th>
+              <th rowspan="2">Lô SX</th>
+              <th rowspan="2">Hạn SD</th>
+              <th rowspan="2">Đơn giá</th>
+              <th colspan="2" class="p4-th-dk">Tồn đầu kì</th>
+              <th colspan="2" class="p4-th-nhap">Nhập</th>
+              <th colspan="2" class="p4-th-xuat">Xuất</th>
+              <th colspan="2" class="p4-th-ck">Tồn cuối kì</th>
+              <th rowspan="2">Cảnh báo</th>
+              <th rowspan="2">Ghi chú</th>
+              <th rowspan="2" style="min-width:190px;">Thao tác</th>
+            </tr>
+            <tr>
+              <th class="p4-th-dk">Số lượng</th>
+              <th class="p4-th-dk">Thành tiền</th>
+              <th class="p4-th-nhap">Số lượng</th>
+              <th class="p4-th-nhap">Thành tiền</th>
+              <th class="p4-th-xuat">Số lượng</th>
+              <th class="p4-th-xuat">Thành tiền</th>
+              <th class="p4-th-ck">Số lượng</th>
+              <th class="p4-th-ck">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="p4-in-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= PHÂN KHU 2: THUỐC & TTB NGOÀI THẦU (ĐÚNG 11 CỘT FILE EXCEL CỦA BẠN) ================= -->
+    <div id="p4-panel-out-tender" style="display:none;">
+      <div id="p4-form-out-tender-box" style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:800; color:#15803d; font-size:13px; margin-bottom:8px;">
+          <i class="fa-solid fa-plus-circle"></i> Thêm Mới / Cập Nhật Thuốc & Trang Thiết Bị Ngoài Thầu (<span class="p4-cur-fac-label">Cơ Sở 1</span>)
+        </div>
+        <input type="hidden" id="p4-out-edit-id" value="" />
+        <div class="p4-grid-6">
+          <div class="p4-field">
+            <label>Phan_Loai *</label>
+            <select id="p4-out-type">
+              <option value="Thuốc">Thuốc</option>
+              <option value="Trang thiết bị">Trang thiết bị</option>
+            </select>
+          </div>
+          <div class="p4-field">
+            <label>Ma_Hang (Tự sinh nếu trống)</label>
+            <input type="text" id="p4-out-code" placeholder="VD: TH-NT-001" />
+          </div>
+          <div class="p4-field" style="grid-column:span 2;">
+            <label>Ten_Thuoc_TTB *</label>
+            <input type="text" id="p4-out-name" placeholder="VD: Alphachymotrysin (ChymoDK)" />
+          </div>
+          <div class="p4-field">
+            <label>Don_Vi_Tinh *</label>
+            <input type="text" id="p4-out-unit" value="Viên" />
+          </div>
+          <div class="p4-field">
+            <label>So_Luong *</label>
+            <input type="number" id="p4-out-qty" value="0" min="0" />
+          </div>
+          <div class="p4-field">
+            <label>Don_Gia (VNĐ)</label>
+            <input type="number" id="p4-out-price" value="0" min="0" />
+          </div>
+          <div class="p4-field">
+            <label>So_Lo</label>
+            <input type="text" id="p4-out-lot" placeholder="VD: LO-CS1-T11" />
+          </div>
+          <div class="p4-field">
+            <label>Han_Dung</label>
+            <input type="text" id="p4-out-exp" placeholder="YYYY-MM-DD hoặc dd/mm/yyyy" />
+          </div>
+          <div class="p4-field">
+            <label>Ton_Toi_Thieu (Cảnh báo) *</label>
+            <input type="number" id="p4-out-min" value="10" min="0" style="border-color:#f59e0b;" />
+          </div>
+          <div class="p4-field" style="display:flex; align-items:flex-end; gap:6px; grid-column:span 2;">
+            <button type="button" id="btn-p4-out-cancel-edit" class="p4-btn p4-btn-amber" style="display:none;"><i class="fa-solid fa-xmark"></i> Hủy Sửa</button>
+            <button type="button" id="btn-p4-out-save" class="p4-btn p4-btn-green" style="width:100%; justify-content:center;"><i class="fa-solid fa-floppy-disk"></i> Lưu Mặt Hàng Ngoài Thầu</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="p4-out-search" placeholder="Tìm Ma_Hang, Ten_Thuoc_TTB, So_Lo..." style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px; width:270px;" />
+          <select id="p4-out-filter" style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px;">
+            <option value="ALL">Tất cả (Thuốc + Trang thiết bị ngoài thầu)</option>
+            <option value="Thuốc">Chỉ Thuốc ngoài thầu</option>
+            <option value="Trang thiết bị">Chỉ Trang thiết bị ngoài thầu</option>
+            <option value="LOW">Chỉ hàng hết kho / dưới mức cảnh báo</option>
+          </select>
+        </div>
+        <div id="p4-out-summary" style="font-weight:800; color:#15803d; font-size:13px;">Tổng dòng: 0 • Tổng SL: 0 • Tổng giá trị: 0 VNĐ</div>
+      </div>
+
+      <!-- BẢNG NGOÀI THẦU HIỂN THỊ ĐÚNG NHƯ HÌNH EXCEL CỦA BẠN -->
+      <div class="p4-xnt-wrap" style="border-color:#86efac;">
+        <table class="p4-xnt-table" style="min-width:1240px;">
+          <thead>
+            <tr>
+              <th style="width:42px;">STT</th>
+              <th style="width:75px;">Ma_Kho</th>
+              <th style="width:110px;">Nguon_Thau</th>
+              <th style="width:115px;">Phan_Loai</th>
+              <th style="width:105px;">Ma_Hang</th>
+              <th>Ten_Thuoc_TTB</th>
+              <th style="width:85px;">Don_Vi_Tinh</th>
+              <th style="width:85px;">So_Luong</th>
+              <th style="width:85px;">Don_Gia</th>
+              <th style="width:105px;">Thành tiền</th>
+              <th style="width:110px;">So_Lo</th>
+              <th style="width:100px;">Han_Dung</th>
+              <th style="width:100px;">Ton_Toi_Thieu</th>
+              <th style="width:125px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="p4-out-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= PHÂN KHU 3: LỊCH SỬ XUẤT NHẬP & HOÀN KHO ĐÁM MÂY ================= -->
+    <div id="p4-panel-cloud-logs" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div style="font-weight:800; color:#0f766e; font-size:13.5px;">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Lịch Sử Xuất – Nhập – Rút Kho Tổng – Hoàn Kho Hủy Lệnh / Đi Viện (<span class="p4-cur-fac-label">Cơ Sở 1</span>)
+        </div>
+        <input type="text" id="p4-log-search" placeholder="Lọc theo tên thuốc, người thực hiện, bệnh nhân..." style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:12.5px; width:280px;" />
+      </div>
+      <div class="p4-xnt-wrap" style="max-height:430px;">
+        <table class="p4-xnt-table" style="min-width:960px;">
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Cơ sở</th>
+              <th>Nguồn thầu</th>
+              <th>Nghiệp vụ</th>
+              <th>Tên thuốc / TTB</th>
+              <th>Số lượng</th>
+              <th>Diễn giải / Bệnh nhân</th>
+              <th>Người thực hiện</th>
+              <th style="width:105px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="p4-logs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- [SLOT MỞ RỘNG #5 - HTML] -->
+    <div id="p4-reserved-extension-slot" style="display:none;"></div>
+  </div>
+
+  <!-- VÙNG IN BÁO CÁO CHUẨN MẪU -->
+  <div id="p4-print-area" style="display:none;"></div>
+</div>
         <!-- ================= TAB 8: THỐNG KÊ CHUYÊN MÔN TỪNG CÁN BỘ (HƯỞNG PHỤ CẤP 70%) ================= -->
         <div id="view-allowance-70" style="display:none;">
           <div class="card" style="border:1.5px solid #fde68a; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);">
@@ -2982,8 +3297,7 @@
         </div>
 </div>
   </section>
-
-  <script>
+<script>
     const CURRENT_YEAR = new Date().getFullYear();
     document.getElementById("summary-date-label").textContent = `Cập nhật thời gian thực • Ngày ${new Date().toLocaleDateString("vi-VN")}`;
 
@@ -3413,7 +3727,7 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
       renderDrugReportUI();
       renderAllowance70UI();
       if (currentUser && staffMap[currentUser.id]) {
-        const latestMe = staffMap[currentUser.id];
+const latestMe = staffMap[currentUser.id];
         if (latestMe.active === false) {
           alert("Tài khoản của bạn vừa được Trưởng phòng khóa / ngừng hoạt động!");
           document.getElementById("btn-logout").click();
@@ -3743,7 +4057,18 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       saveBackupPatients(patientsMap);
       await db.ref(`${ROOT}/patients/${ptId}`).update(updates);
       await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Gắn cảnh báo đỏ [${awayData.label}] cho ĐT ${pt.fullName} (${pt.code}): ${place} — ${note}`);
-
+// Mặc định hoàn trả toa thuốc Trong thầu & Ngoài thầu về kho cơ sở khi bệnh nhân đi viện
+      if (moveType === "CHUYEN_VIEN" && window.autoReturnDrugsToFacilityWarehouse) {
+        const todayRx = window.getTodayPatientRxList ? window.getTodayPatientRxList(ptId) : [];
+        if (todayRx.length > 0) {
+          await window.autoReturnDrugsToFacilityWarehouse(
+            pt.facility,
+            todayRx,
+            "HOSPITAL",
+            `BN đi viện (${place}): ${pt.fullName} (${pt.code})`
+          );
+        }
+      }
       document.getElementById("patient-movement-modal").style.display = "none";
       showToast(`Đã lưu biến động "${awayData.label}" cho "${pt.fullName}"`);
     });
@@ -3822,8 +4147,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
         </div>
       `;
     }
-
-    // ================= BỆNH ÁN ĐIỆN TỬ TRỌN ĐỜI (EMR BẤT BIẾN & SỔ DIỄN TIẾN) =================
+// ================= BỆNH ÁN ĐIỆN TỬ TRỌN ĐỜI (EMR BẤT BIẾN & SỔ DIỄN TIẾN) =================
     document.getElementById("btn-close-emr-append").addEventListener("click", () => {
       document.getElementById("emr-append-note-modal").style.display = "none";
     });
@@ -4475,8 +4799,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       `);
       win.document.close();
     });
-
-    // ================= BẢNG THỐNG KÊ CHUNG 4 CƠ SỞ =================
+// ================= BẢNG THỐNG KÊ CHUNG 4 CƠ SỞ =================
     function renderSummary4Facilities() {
       const tbody = document.getElementById("summary-4fac-body");
       if (!tbody) return;
@@ -5183,8 +5506,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       updateExamPatientInfoBar();
       document.getElementById("ex-pulse").focus();
     };
-
-    // ================= KÊ ĐƠN THUỐC (TRONG KHO CƠ SỞ + NGOÀI KHO) =================
+// ================= KÊ ĐƠN THUỐC (TRONG KHO CƠ SỞ + NGOÀI KHO) =================
     document.getElementById("btn-rx-mode-stock").addEventListener("click", () => {
       document.getElementById("btn-rx-mode-stock").classList.add("active");
       document.getElementById("btn-rx-mode-external").classList.remove("active");
@@ -5375,7 +5697,19 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       const fac = currentUser ? currentUser.workingFacility : "";
       document.getElementById("btn-save-exam").innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Lưu Phiếu Khám Bệnh & Xuất Thuốc Kho <span class="cur-fac-text">${fac}</span>`;
     });
-
+// Hàm lấy toàn bộ thuốc đã kê trong ngày của đối tượng để hoàn kho tự động khi đi viện
+    window.getTodayPatientRxList = (patientId) => {
+      const todayVn = new Date().toLocaleDateString("vi-VN");
+      const rxAll = [];
+      Object.values(examsMap || {}).forEach(ex => {
+        if (!ex || ex.patientId !== patientId) return;
+        const ts = String(ex.timestamp || "");
+        if (ts.includes(todayVn) && Array.isArray(ex.rxList)) {
+          ex.rxList.forEach(r => rxAll.push(r));
+        }
+      });
+      return rxAll;
+    };
     window.deleteExamRecord = async (examId) => {
       const ex = examsMap[examId];
       if (!ex) return;
@@ -5394,7 +5728,15 @@ document.getElementById("view-health-records").style.display = tabName === "heal
           await db.ref(`${ROOT}/inventory_items/${found.key}/stock/${whKey}`).set(curQty + Number(rx.qty));
         }
       }
-
+// Tự động hoàn trả thuốc Trong thầu & Ngoài thầu về kho cơ sở 4CS
+      if (window.autoReturnDrugsToFacilityWarehouse && Array.isArray(ex.rxList) && ex.rxList.length > 0) {
+        await window.autoReturnDrugsToFacilityWarehouse(
+          ex.facility,
+          ex.rxList,
+          "CANCEL",
+          `Hủy y lệnh phiếu ${ex.examCode} - BN: ${ex.patientName}`
+        );
+      }
       await db.ref(`${ROOT}/exams/${examId}`).remove();
       await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Xóa phiếu khám ${ex.examCode} (${ex.patientName}) và hoàn thuốc về kho ${ex.facility}`);
       showToast(`Đã xóa phiếu khám "${ex.examCode}" và hoàn thuốc về kho.`);
@@ -5703,8 +6045,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       `);
       win.document.close();
     };
-
-    // ================= 3. Y LỆNH ĐIỀU DƯỠNG & PHIẾU CHĂM SÓC ĐIỀU DƯỠNG =================
+// ================= 3. Y LỆNH ĐIỀU DƯỠNG & PHIẾU CHĂM SÓC ĐIỀU DƯỠNG =================
     document.querySelectorAll("#nc-quick-chips .tech-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         chip.classList.toggle("selected");
@@ -6399,8 +6740,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       `);
       win.document.close();
     };
-
-    // ================= 6. BÁO CÁO GIAO BAN TUA TRỰC 24/24 (LÃNH ĐẠO PHÒNG DUYỆT TỪ XA) =================
+// ================= 6. BÁO CÁO GIAO BAN TUA TRỰC 24/24 (LÃNH ĐẠO PHÒNG DUYỆT TỪ XA) =================
     document.getElementById("btn-auto-fill-handover").addEventListener("click", () => {
       if (!currentUser) return;
       const fac = currentUser.workingFacility;
@@ -7131,6 +7471,18 @@ function formatShiftHandoverZaloText(sh) {
             patientsMap[pt.id].movementHistory = updatedHist;
             saveBackupPatients(patientsMap);
             await db.ref(`${ROOT}/patients/${pt.id}`).update({ awayStatus: awayData, movementHistory: updatedHist });
+// Tự động hoàn trả toa thuốc Trong thầu & Ngoài thầu về kho cơ sở khi duyệt chuyển viện
+            if (window.autoReturnDrugsToFacilityWarehouse) {
+              const todayRx = window.getTodayPatientRxList ? window.getTodayPatientRxList(pt.id) : [];
+              if (todayRx.length > 0) {
+                await window.autoReturnDrugsToFacilityWarehouse(
+                  pt.facility,
+                  todayRx,
+                  "HOSPITAL",
+                  `Duyệt chuyển viện (${ap.approvalCode || ""}): ${pt.fullName}`
+                );
+              }
+            }
           }
         }
 
@@ -7192,8 +7544,7 @@ function formatShiftHandoverZaloText(sh) {
       `);
       win.document.close();
     };
-
-    // ================= 8. DƯỢC TỔNG, KHÓA QUYỀN THEO KHO CƠ SỞ & THU HỒI Y LỆNH THUỐC =================
+// ================= 8. DƯỢC TỔNG, KHÓA QUYỀN THEO KHO CƠ SỞ & THU HỒI Y LỆNH THUỐC =================
     function renderQuickDrugCatalogDatalist() {
       const dl = document.getElementById("quick-drug-catalog-list");
       if (!dl) return;
@@ -7850,8 +8201,7 @@ function formatShiftHandoverZaloText(sh) {
       `);
       win.document.close();
     });
-
-    // ================= 10. THỐNG KÊ CHUYÊN MÔN TỪNG CÁN BỘ (PHỤ CẤP 70%) =================
+// ================= 10. THỐNG KÊ CHUYÊN MÔN TỪNG CÁN BỘ (PHỤ CẤP 70%) =================
     
     // ================= 11. HỒ SƠ SỨC KHỎE ĐỐI TƯỢNG 4 CƠ SỞ & ĐỒNG BỘ ĐÁM MÂY =================
     let selectedHrFacility = "Trụ sở chính";
@@ -8672,8 +9022,7 @@ if (!modalEl || !titleEl || !bodyEl) {
         await writeAuditLog(currentUser.fullName, pt.facility, `Cập nhật Hồ sơ sức khỏe gốc của ${pt.fullName} (${pt.code})`);
         showToast(`Đã lưu cập nhật Hồ sơ sức khỏe của "${pt.fullName}" lên Đám mây!`);
       });
-
-      document.getElementById("btn-print-full-health-record").onclick = () => printFullHealthRecord(pt.id);
+document.getElementById("btn-print-full-health-record").onclick = () => printFullHealthRecord(pt.id);
       document.getElementById("health-record-modal").style.display = "flex";
     };
 
@@ -9665,5 +10014,1914 @@ function escapeHtmlSafe(str) {
       });
     };
 </script>
+<script>
+(function initCentralWarehouseAndOutOfTenderModule() {
+  const _origSwitchMainTab = window.switchMainTab;
+  window.switchMainTab = function(tabName) {
+    if (typeof _origSwitchMainTab === "function") {
+      _origSwitchMainTab(tabName);
+    }
+    const centralView = document.getElementById("view-central-pharmacy");
+    if (centralView) {
+      centralView.style.display = tabName === "central-pharmacy" ? "block" : "none";
+    }
+    document.querySelectorAll(".sidebar .nav-item, #mobile-nav-bar .mobile-nav-pill").forEach(el => {
+      if (el.dataset.tab === "central-pharmacy") {
+        el.classList.toggle("active", tabName === "central-pharmacy");
+      }
+    });
+    if (tabName === "central-pharmacy") renderCentralWarehouseUI();
+    if (tabName === "pharmacy") renderOutOfTenderUI();
+  };
+
+  document.querySelectorAll('[data-tab="central-pharmacy"]').forEach(el => {
+    el.addEventListener("click", () => window.switchMainTab("central-pharmacy"));
+  });
+
+  let centralXntItems = {};
+  let centralXntMeta = {
+    month: "Tháng 11/2026",
+    range: "(từ 30/10/2026 đến 27/11/2026)",
+    creator: "Nguyễn Phương Thảo",
+    head: "Nguyễn Tuấn Hiền",
+    accountant: "Hồ Hoàng Na",
+    director: "Hồ Thanh Hải"
+  };
+  let outOfTenderItems = {};
+  let selectedOotFacility = "Trụ sở chính";
+
+  db.ref(`${ROOT}/central_warehouse_xnt/items`).on("value", snap => {
+    centralXntItems = snap.val() || {};
+    renderCentralWarehouseUI();
+  });
+
+  db.ref(`${ROOT}/central_warehouse_xnt/meta`).on("value", snap => {
+    if (snap.exists()) {
+      centralXntMeta = { ...centralXntMeta, ...snap.val() };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setVal("ktt-meta-month", centralXntMeta.month);
+      setVal("ktt-meta-range", centralXntMeta.range);
+      setVal("ktt-sign-creator", centralXntMeta.creator);
+      setVal("ktt-sign-head", centralXntMeta.head);
+      setVal("ktt-sign-accountant", centralXntMeta.accountant);
+      setVal("ktt-sign-director", centralXntMeta.director);
+    }
+  });
+
+  db.ref(`${ROOT}/out_of_tender_drugs`).on("value", snap => {
+    outOfTenderItems = snap.val() || {};
+    renderOutOfTenderUI();
+  });
+
+  function canManageCentralWarehouse() {
+    if (!currentUser) return false;
+    return isDepartmentHead(currentUser) || isRoomLeader(currentUser) || currentUser.role === "Dược tổng";
+  }
+
+  function canManageOutOfTenderForFacility(fac) {
+    if (!currentUser) return false;
+    if (isDepartmentHead(currentUser) || isRoomLeader(currentUser) || currentUser.role === "Dược tổng") return true;
+    const isFacilityPharm = ["Dược phụ trách cơ sở", "Dược sĩ tua trực"].includes(currentUser.role);
+    return isFacilityPharm && (currentUser.facility === fac || currentUser.workingFacility === fac);
+  }
+
+  function fmtMoney(n) {
+    return Math.round(Number(n) || 0).toLocaleString("vi-VN");
+  }
+  function fmtQty(n) {
+    return (Number(n) || 0).toLocaleString("vi-VN");
+  }
+
+  function computeKttRow(item) {
+    const price = Number(item.price) || 0;
+    const openQty = Number(item.openQty) || 0;
+    const inQty = Number(item.inQty) || 0;
+    const outQty = Number(item.outQty) || 0;
+    const openAmt = price * openQty;
+    const inAmt = inQty * price;
+    const outAmt = outQty * price;
+    const closeQty = (openQty + inQty) - outQty;
+    const closeAmt = closeQty * price;
+    return { price, openQty, openAmt, inQty, inAmt, outQty, outAmt, closeQty, closeAmt };
+  }
+
+  function renderCentralWarehouseUI() {
+    const tbody = document.getElementById("ktt-xnt-tbody");
+    const tfoot = document.getElementById("ktt-xnt-tfoot");
+    if (!tbody || !tfoot) return;
+
+    const canEdit = canManageCentralWarehouse();
+    const banner = document.getElementById("central-pharm-perm-banner");
+    const uploadLabel = document.getElementById("btn-upload-ktt-label");
+    const formEl = document.getElementById("ktt-item-form");
+
+    if (canEdit) {
+      banner.innerHTML = `<i class="fa-solid fa-shield-halved" style="color:#0284c7;"></i> <strong>Quyền Quản Trị Kho Dược Tổng (${currentUser ? currentUser.fullName + " - " + currentUser.role : ""}):</strong> Bạn được phép Up file Excel Ktt - XNT 2026, thêm mới, chỉnh sửa, xóa và đẩy thuốc/TTB về 4 cơ sở.`;
+      if (uploadLabel) uploadLabel.style.display = "inline-flex";
+      if (formEl) formEl.style.display = "block";
+    } else {
+      banner.innerHTML = `<i class="fa-solid fa-lock" style="color:#d97706;"></i> <strong>Chế độ Chỉ Xem Kho Dược Tổng:</strong> Chỉ <strong>Trưởng phòng</strong>, <strong>Lãnh đạo phòng</strong> và <strong>Dược tổng</strong> mới được phép chỉnh sửa hoặc xuất đẩy hàng từ Kho Tổng.`;
+      if (uploadLabel) uploadLabel.style.display = "none";
+      if (formEl) formEl.style.display = "none";
+    }
+
+    const kw = (document.getElementById("ktt-search-input")?.value || "").toLowerCase().trim();
+    const catFilter = document.getElementById("ktt-filter-cat")?.value || "ALL";
+
+    const list = Object.values(centralXntItems)
+      .filter(Boolean)
+      .sort((a, b) => (Number(a.order) || 9999) - (Number(b.order) || 9999))
+      .filter(it => {
+        const matchCat = catFilter === "ALL" || (it.category || "Thuốc") === catFilter;
+        const matchKw = !kw ||
+          (it.activeIngredient || "").toLowerCase().includes(kw) ||
+          (it.name || "").toLowerCase().includes(kw) ||
+          (it.regNo || "").toLowerCase().includes(kw) ||
+          (it.lot || "").toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+    let sumOpenAmt = 0, sumInAmt = 0, sumOutAmt = 0, sumCloseAmt = 0;
+
+    tbody.innerHTML = list.map((it, idx) => {
+      const c = computeKttRow(it);
+      sumOpenAmt += c.openAmt;
+      sumInAmt += c.inAmt;
+      sumOutAmt += c.outAmt;
+      sumCloseAmt += c.closeAmt;
+
+      const lowWarn = c.closeQty <= 0 ? 'background:#fef2f2;' : '';
+      const actionsHtml = canEdit ? `
+        <button type="button" class="btn-sm btn-warning" onclick="editKttItem('${it.id}')" title="Chỉnh sửa dòng"><i class="fa-solid fa-pen"></i> Sửa</button>
+        <button type="button" class="btn-sm btn-teal" onclick="openPushKttModal('${it.id}')" ${c.closeQty <= 0 ? 'disabled' : ''} title="Đẩy về các cơ sở"><i class="fa-solid fa-share-from-square"></i> Đẩy về CS</button>
+        <button type="button" class="btn-sm btn-danger-soft" onclick="deleteKttItem('${it.id}')" title="Xóa dòng"><i class="fa-solid fa-trash"></i></button>
+      ` : `<span style="color:#64748b;font-size:11px;">Chỉ xem</span>`;
+
+      return `
+        <tr style="${lowWarn}">
+          <td style="text-align:center; border:1px solid #cbd5e1;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1;">${it.activeIngredient || ""}</td>
+          <td style="border:1px solid #cbd5e1;"><strong>${it.name || ""}</strong></td>
+          <td style="border:1px solid #cbd5e1;">${it.strength || ""}</td>
+          <td style="text-align:center; border:1px solid #cbd5e1;">${it.unit || ""}</td>
+          <td style="border:1px solid #cbd5e1;">${it.regNo || ""}</td>
+          <td style="border:1px solid #cbd5e1;">${it.lot || ""}</td>
+          <td style="text-align:center; border:1px solid #cbd5e1;">${it.exp || ""}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1;">${fmtMoney(c.price)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; background:#f8fafc;">${fmtQty(c.openQty)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; background:#f8fafc;">${fmtMoney(c.openAmt)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1;">${fmtQty(c.inQty)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1;">${fmtMoney(c.inAmt)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; color:#b45309; font-weight:700;">${fmtQty(c.outQty)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; color:#b45309;">${fmtMoney(c.outAmt)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; font-weight:800; color:${c.closeQty > 0 ? '#0369a1' : '#dc2626'}; background:#f0f9ff;">${fmtQty(c.closeQty)}</td>
+          <td style="text-align:right; border:1px solid #cbd5e1; font-weight:700; background:#f0f9ff;">${fmtMoney(c.closeAmt)}</td>
+          <td style="border:1px solid #cbd5e1;">${it.note || ""}</td>
+          <td style="text-align:center; border:1px solid #cbd5e1; white-space:nowrap;">${actionsHtml}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="19" style="text-align:center; padding:16px; color:#64748b;">Chưa có dữ liệu Kho Dược Tổng. Hãy bấm "Up File Excel Ktt - XNT 2026" hoặc thêm mặt hàng mới bên trên.</td></tr>`;
+
+    tfoot.innerHTML = `
+      <tr style="background:#fef08a; font-weight:800; color:#0f172a;">
+        <td colspan="10" style="text-align:center; border:1px solid #94a3b8; padding:8px;">Tổng cộng (=SUM):</td>
+        <td style="text-align:right; border:1px solid #94a3b8;">${fmtMoney(sumOpenAmt)}</td>
+        <td style="border:1px solid #94a3b8;"></td>
+        <td style="text-align:right; border:1px solid #94a3b8;">${fmtMoney(sumInAmt)}</td>
+        <td style="border:1px solid #94a3b8;"></td>
+        <td style="text-align:right; border:1px solid #94a3b8;">${fmtMoney(sumOutAmt)}</td>
+        <td style="border:1px solid #94a3b8;"></td>
+        <td style="text-align:right; border:1px solid #94a3b8; color:#b91c1c;">${fmtMoney(sumCloseAmt)}</td>
+        <td colspan="2" style="border:1px solid #94a3b8;"></td>
+      </tr>
+    `;
+
+    const badge = document.getElementById("badge-central-pharm");
+    if (badge) badge.textContent = `${list.length} MH`;
+    const pill = document.getElementById("ktt-summary-pill");
+    if (pill) pill.textContent = `Tổng số dòng: ${list.length} • Tổng giá trị tồn cuối kỳ: ${fmtMoney(sumCloseAmt)} VNĐ`;
+  }
+
+  document.getElementById("ktt-search-input")?.addEventListener("input", renderCentralWarehouseUI);
+  document.getElementById("ktt-filter-cat")?.addEventListener("change", renderCentralWarehouseUI);
+
+  document.getElementById("btn-save-ktt-meta")?.addEventListener("click", async () => {
+    if (!canManageCentralWarehouse()) { alert("Bạn không có quyền sửa thông tin Kho Dược Tổng!"); return; }
+    const meta = {
+      month: document.getElementById("ktt-meta-month").value.trim(),
+      range: document.getElementById("ktt-meta-range").value.trim(),
+      creator: document.getElementById("ktt-sign-creator").value.trim(),
+      head: document.getElementById("ktt-sign-head").value.trim(),
+      accountant: document.getElementById("ktt-sign-accountant").value.trim(),
+      director: document.getElementById("ktt-sign-director").value.trim()
+    };
+    await db.ref(`${ROOT}/central_warehouse_xnt/meta`).set(meta);
+    showToast("Đã lưu thông tin kỳ báo cáo & chữ ký Kho Dược Tổng!");
+  });
+
+  document.getElementById("ktt-item-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canManageCentralWarehouse()) { alert("Bạn không có quyền chỉnh sửa Kho Dược Tổng!"); return; }
+    const editId = document.getElementById("ktt-edit-id").value;
+    const id = editId || ("KTT_" + Date.now());
+    const existing = centralXntItems[id] || {};
+    const payload = {
+      id,
+      order: existing.order || (Object.keys(centralXntItems).length + 1),
+      category: document.getElementById("ktt-f-category").value,
+      activeIngredient: document.getElementById("ktt-f-active").value.trim(),
+      name: document.getElementById("ktt-f-name").value.trim(),
+      strength: document.getElementById("ktt-f-strength").value.trim(),
+      unit: document.getElementById("ktt-f-unit").value.trim() || "Viên",
+      regNo: document.getElementById("ktt-f-regno").value.trim(),
+      lot: document.getElementById("ktt-f-lot").value.trim(),
+      exp: document.getElementById("ktt-f-exp").value.trim(),
+      price: Number(document.getElementById("ktt-f-price").value) || 0,
+      openQty: Number(document.getElementById("ktt-f-open-qty").value) || 0,
+      inQty: Number(document.getElementById("ktt-f-in-qty").value) || 0,
+      outQty: Number(document.getElementById("ktt-f-out-qty").value) || 0,
+      note: document.getElementById("ktt-f-note").value.trim(),
+      updatedBy: currentUser.fullName,
+      updatedAt: new Date().toLocaleString("vi-VN")
+    };
+    await db.ref(`${ROOT}/central_warehouse_xnt/items/${id}`).set(payload);
+    await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `${editId ? 'Cập nhật' : 'Thêm mới'} Kho Dược Tổng: ${payload.name} (Lô: ${payload.lot})`);
+    document.getElementById("btn-ktt-cancel-edit").click();
+    showToast(`Đã lưu "${payload.name}" vào Kho Dược Tổng!`);
+  });
+
+  window.editKttItem = (id) => {
+    if (!canManageCentralWarehouse()) return;
+    const it = centralXntItems[id];
+    if (!it) return;
+    document.getElementById("ktt-edit-id").value = it.id;
+    document.getElementById("ktt-f-category").value = it.category || "Thuốc";
+    document.getElementById("ktt-f-active").value = it.activeIngredient || "";
+    document.getElementById("ktt-f-name").value = it.name || "";
+    document.getElementById("ktt-f-strength").value = it.strength || "";
+    document.getElementById("ktt-f-unit").value = it.unit || "Viên";
+    document.getElementById("ktt-f-regno").value = it.regNo || "";
+    document.getElementById("ktt-f-lot").value = it.lot || "";
+    document.getElementById("ktt-f-exp").value = it.exp || "";
+    document.getElementById("ktt-f-price").value = it.price || 0;
+    document.getElementById("ktt-f-open-qty").value = it.openQty || 0;
+    document.getElementById("ktt-f-in-qty").value = it.inQty || 0;
+    document.getElementById("ktt-f-out-qty").value = it.outQty || 0;
+    document.getElementById("ktt-f-note").value = it.note || "";
+    document.getElementById("ktt-form-title").innerHTML = `<i class="fa-solid fa-pen"></i> Đang chỉnh sửa mặt hàng: ${it.name} (Lô: ${it.lot || '---'})`;
+    document.getElementById("btn-ktt-cancel-edit").style.display = "inline-flex";
+    document.getElementById("ktt-f-name").focus();
+  };
+
+  document.getElementById("btn-ktt-cancel-edit")?.addEventListener("click", () => {
+    document.getElementById("ktt-item-form").reset();
+    document.getElementById("ktt-edit-id").value = "";
+    document.getElementById("ktt-form-title").innerHTML = `<i class="fa-solid fa-circle-plus"></i> Thêm Mới / Nhập Kho Dược Tổng (Thuốc Trong Thầu &amp; TTB)`;
+    document.getElementById("btn-ktt-cancel-edit").style.display = "none";
+  });
+
+  window.deleteKttItem = async (id) => {
+    if (!canManageCentralWarehouse()) return;
+    const it = centralXntItems[id];
+    if (!it) return;
+    if (!confirm(`Xác nhận XÓA mặt hàng "${it.name}" (Lô: ${it.lot || '---'}) khỏi Kho Dược Tổng?`)) return;
+    await db.ref(`${ROOT}/central_warehouse_xnt/items/${id}`).remove();
+    await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Xóa mặt hàng Kho Dược Tổng: ${it.name}`);
+    showToast(`Đã xóa "${it.name}" khỏi Kho Dược Tổng`);
+  };
+
+  window.openPushKttModal = (id) => {
+    if (!canManageCentralWarehouse()) return;
+    const it = centralXntItems[id];
+    if (!it) return;
+    const c = computeKttRow(it);
+    document.getElementById("ktt-push-facility-form").reset();
+    document.getElementById("ktt-push-item-id").value = it.id;
+    document.getElementById("ktt-push-qty").max = c.closeQty;
+    document.getElementById("ktt-push-item-info").innerHTML =
+      `Mặt hàng: <strong>${it.name}</strong> (${it.strength || ''}) • Lô: <strong>${it.lot || '---'}</strong> • HSD: <strong>${it.exp || '---'}</strong><br>` +
+      `Tồn cuối hiện tại ở Kho Dược Tổng: <strong style="font-size:14px;">${fmtQty(c.closeQty)} ${it.unit}</strong>`;
+    document.getElementById("ktt-push-facility-modal").style.display = "flex";
+  };
+
+  document.getElementById("ktt-push-facility-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canManageCentralWarehouse()) return;
+    const id = document.getElementById("ktt-push-item-id").value;
+    const it = centralXntItems[id];
+    if (!it) return;
+    const c = computeKttRow(it);
+    const targetFac = document.getElementById("ktt-push-target-fac").value;
+    const qty = Number(document.getElementById("ktt-push-qty").value) || 0;
+    const note = document.getElementById("ktt-push-note").value.trim();
+
+    if (qty <= 0 || qty > c.closeQty) {
+      alert(`Số lượng đẩy về cơ sở phải từ 1 đến ${c.closeQty} ${it.unit}!`);
+      return;
+    }
+
+    const newOutQty = (Number(it.outQty) || 0) + qty;
+    await db.ref(`${ROOT}/central_warehouse_xnt/items/${id}`).update({
+      outQty: newOutQty,
+      updatedBy: currentUser.fullName,
+      updatedAt: new Date().toLocaleString("vi-VN")
+    });
+
+    const whKey = FAC_TO_WH_KEY[targetFac] || "TSC";
+    const fullDrugName = `${it.name}${it.strength ? " " + it.strength : ""}`.trim();
+    const drugCode = it.regNo || autoGenerateDrugCode(fullDrugName);
+    const invKey = drugCode.replace(/[^a-zA-Z0-9_]/g, "_");
+    const existingInv = inventoryMap[invKey] || {
+      code: drugCode,
+      name: fullDrugName,
+      category: it.category || "Thuốc",
+      unit: it.unit || "Viên",
+      minAlert: 20,
+      lot: it.lot || "",
+      exp: it.exp || "",
+      stock: { KHO_TONG: 0, TSC: 0, CS1: 0, CS2: 0, CS3: 0 }
+    };
+    const nextStock = { ...(existingInv.stock || { KHO_TONG: 0, TSC: 0, CS1: 0, CS2: 0, CS3: 0 }) };
+    nextStock[whKey] = (Number(nextStock[whKey]) || 0) + qty;
+
+    await db.ref(`${ROOT}/inventory_items/${invKey}`).set({
+      ...existingInv,
+      lot: it.lot || existingInv.lot || "",
+      exp: it.exp || existingInv.exp || "",
+      stock: nextStock
+    });
+
+    await db.ref(`${ROOT}/inventory_logs`).push({
+      type: "XUẤT CHIA KHO TỔNG -> CƠ SỞ",
+      code: drugCode,
+      name: fullDrugName,
+      unit: it.unit || "Viên",
+      qty,
+      fromWh: "Kho Dược Tổng",
+      toWh: WH_NAMES[whKey] || targetFac,
+      note,
+      staff: currentUser.fullName,
+      timestamp: new Date().toLocaleString("vi-VN")
+    });
+
+    await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Đẩy ${qty} ${it.unit} "${fullDrugName}" từ Kho Dược Tổng về ${targetFac}`);
+    document.getElementById("ktt-push-facility-modal").style.display = "none";
+    showToast(`Đã đẩy ${qty} ${it.unit} "${fullDrugName}" về ${targetFac}!`);
+  });
+
+  document.getElementById("input-upload-ktt-excel")?.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!canManageCentralWarehouse()) { alert("Bạn không có quyền upload file Kho Dược Tổng!"); return; }
+
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      let headerRowIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const rowStr = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
+        if (rowStr.includes("hoạt chất") && rowStr.includes("tên thuốc")) {
+          headerRowIdx = i;
+          break;
+        }
+      }
+      if (headerRowIdx === -1) {
+        alert("Không nhận diện được cấu trúc tiêu đề chuẩn của file Ktt - XNT 2026 (cần có cột Hoạt chất, Tên thuốc...)!");
+        return;
+      }
+
+      const newItems = {};
+      let orderIdx = 1;
+      for (let r = headerRowIdx + 2; r < rows.length; r++) {
+        const row = rows[r];
+        const firstCol = String(row[0] || "").trim().toLowerCase();
+        if (firstCol.startsWith("tổng cộng")) break;
+        const activeIngredient = String(row[1] || "").trim();
+        const name = String(row[2] || "").trim();
+        if (!activeIngredient && !name) continue;
+
+        let expVal = row[7];
+        if (typeof expVal === "number" && expVal > 20000) {
+          const d = XLSX.SSF.parse_date_code(expVal);
+          if (d) expVal = `${String(d.d).padStart(2, "0")}/${String(d.m).padStart(2, "0")}/${d.y}`;
+        }
+
+        const id = `KTT_${Date.now()}_${orderIdx}`;
+        newItems[id] = {
+          id,
+          order: orderIdx++,
+          category: "Thuốc",
+          activeIngredient,
+          name,
+          strength: String(row[3] || "").trim(),
+          unit: String(row[4] || "Viên").trim(),
+          regNo: String(row[5] || "").trim(),
+          lot: String(row[6] || "").trim(),
+          exp: String(expVal || "").trim(),
+          price: Number(row[8]) || 0,
+          openQty: Number(row[9]) || 0,
+          inQty: Number(row[11]) || 0,
+          outQty: Number(row[13]) || 0,
+          note: String(row[17] || "").trim(),
+          updatedBy: currentUser.fullName,
+          updatedAt: new Date().toLocaleString("vi-VN")
+        };
+      }
+
+      if (Object.keys(newItems).length === 0) {
+        alert("Không tìm thấy dòng dữ liệu thuốc nào hợp lệ trong file Excel!");
+        return;
+      }
+
+      if (!confirm(`Tìm thấy ${Object.keys(newItems).length} dòng dữ liệu chuẩn mẫu Ktt - XNT 2026. Xác nhận nạp đồng bộ lên Kho Dược Tổng?`)) return;
+
+      await db.ref(`${ROOT}/central_warehouse_xnt/items`).set(newItems);
+      await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Upload file Excel Ktt - XNT 2026 (${Object.keys(newItems).length} mặt hàng)`);
+      showToast(`Đã nạp thành công ${Object.keys(newItems).length} mặt hàng từ file Excel Ktt - XNT 2026!`);
+    } catch (err) {
+      alert("Lỗi đọc file Excel: " + err.message);
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("btn-download-ktt-excel")?.addEventListener("click", () => {
+    const list = Object.values(centralXntItems)
+      .filter(Boolean)
+      .sort((a, b) => (Number(a.order) || 9999) - (Number(b.order) || 9999));
+
+    const ws = {};
+    const setCell = (addr, val, formula = null) => {
+      if (formula) {
+        ws[addr] = { t: "n", f: formula, v: Number(val) || 0, z: "#,##0" };
+      } else if (typeof val === "number") {
+        ws[addr] = { t: "n", v: val, z: "#,##0" };
+      } else {
+        ws[addr] = { t: "s", v: String(val ?? "") };
+      }
+    };
+
+    setCell("A1", "TRUNG TÂM CÔNG TÁC XÃ HỘI ");
+    setCell("A2", "THÀNH PHỐ CẦN THƠ");
+    setCell("A3", "PHÒNG Y TẾ - PHỤC HỒI CHỨC NĂNG");
+    setCell("L1", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+    setCell("L2", "Độc lập - Tự do - Hạnh phúc");
+    setCell("A5", "BÁO CÁO XUẤT NHẬP TỒN KHO TRUNG TÂM");
+    setCell("A6", centralXntMeta.month || "Tháng .../2026");
+    setCell("A7", centralXntMeta.range || "");
+
+    setCell("A9", "Số TT"); setCell("B9", "Hoạt chất"); setCell("C9", "Tên thuốc");
+    setCell("D9", "Hàm lượng"); setCell("E9", "Đơn vị tính"); setCell("F9", "Số đăng ký");
+    setCell("G9", "Lô sản xuất"); setCell("H9", "Hạn sử dụng"); setCell("I9", "Đơn giá");
+    setCell("J9", "Tồn đầu kì"); setCell("L9", "Nhập"); setCell("N9", "Xuất");
+    setCell("P9", "Tồn cuối kì"); setCell("R9", "Ghi chú");
+
+    setCell("J10", "Số lượng"); setCell("K10", "Thành tiền");
+    setCell("L10", "Số lượng"); setCell("M10", "Thành tiền");
+    setCell("N10", "Số lượng"); setCell("O10", "Thành tiền");
+    setCell("P10", "Số lượng"); setCell("Q10", "Thành tiền");
+
+    const startRow = 11;
+    let sumOpen = 0, sumIn = 0, sumOut = 0, sumClose = 0;
+
+    list.forEach((it, idx) => {
+      const r = startRow + idx;
+      const c = computeKttRow(it);
+      sumOpen += c.openAmt; sumIn += c.inAmt; sumOut += c.outAmt; sumClose += c.closeAmt;
+
+      setCell(`A${r}`, idx + 1);
+      setCell(`B${r}`, it.activeIngredient || "");
+      setCell(`C${r}`, it.name || "");
+      setCell(`D${r}`, it.strength || "");
+      setCell(`E${r}`, it.unit || "");
+      setCell(`F${r}`, it.regNo || "");
+      setCell(`G${r}`, it.lot || "");
+      setCell(`H${r}`, it.exp || "");
+      setCell(`I${r}`, c.price);
+      setCell(`J${r}`, c.openQty);
+      setCell(`K${r}`, c.openAmt, `I${r}*J${r}`);
+      setCell(`L${r}`, c.inQty);
+      setCell(`M${r}`, c.inAmt, `L${r}*I${r}`);
+      setCell(`N${r}`, c.outQty);
+      setCell(`O${r}`, c.outAmt, `N${r}*I${r}`);
+      setCell(`P${r}`, c.closeQty, `(J${r}+L${r})-N${r}`);
+      setCell(`Q${r}`, c.closeAmt, `P${r}*I${r}`);
+      setCell(`R${r}`, it.note || "");
+    });
+
+    const lastDataRow = Math.max(startRow, startRow + list.length - 1);
+    const totalRow = startRow + list.length;
+    setCell(`A${totalRow}`, "Tổng cộng:");
+    setCell(`K${totalRow}`, sumOpen, `SUM(K${startRow}:K${lastDataRow})`);
+    setCell(`M${totalRow}`, sumIn, `SUM(M${startRow}:M${lastDataRow})`);
+    setCell(`O${totalRow}`, sumOut, `SUM(O${startRow}:O${lastDataRow})`);
+    setCell(`Q${totalRow}`, sumClose, `SUM(Q${startRow}:Q${lastDataRow})`);
+
+    const signRow = totalRow + 2;
+    const nameRow = signRow + 7;
+    setCell(`B${signRow}`, "NGƯỜI LẬP BÁO CÁO");
+    setCell(`F${signRow}`, "TRƯỞNG PHÒNG ");
+    setCell(`F${signRow + 1}`, "Y TẾ - PHCN");
+    setCell(`K${signRow}`, "KẾ TOÁN");
+    setCell(`N${signRow}`, "GIÁM ĐỐC");
+
+    setCell(`B${nameRow}`, centralXntMeta.creator || "Nguyễn Phương Thảo");
+    setCell(`F${nameRow}`, centralXntMeta.head || "Nguyễn Tuấn Hiền");
+    setCell(`K${nameRow}`, centralXntMeta.accountant || "Hồ Hoàng Na");
+    setCell(`N${nameRow}`, centralXntMeta.director || "Hồ Thanh Hải");
+
+    ws["!ref"] = `A1:R${nameRow}`;
+    ws["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 4 } },
+      { s: { r: 0, c: 11 }, e: { r: 0, c: 17 } },
+      { s: { r: 1, c: 11 }, e: { r: 1, c: 17 } },
+      { s: { r: 4, c: 0 }, e: { r: 4, c: 17 } },
+      { s: { r: 5, c: 0 }, e: { r: 5, c: 17 } },
+      { s: { r: 6, c: 0 }, e: { r: 6, c: 17 } },
+      { s: { r: 8, c: 0 }, e: { r: 9, c: 0 } },
+      { s: { r: 8, c: 1 }, e: { r: 9, c: 1 } },
+      { s: { r: 8, c: 2 }, e: { r: 9, c: 2 } },
+      { s: { r: 8, c: 3 }, e: { r: 9, c: 3 } },
+      { s: { r: 8, c: 4 }, e: { r: 9, c: 4 } },
+      { s: { r: 8, c: 5 }, e: { r: 9, c: 5 } },
+      { s: { r: 8, c: 6 }, e: { r: 9, c: 6 } },
+      { s: { r: 8, c: 7 }, e: { r: 9, c: 7 } },
+      { s: { r: 8, c: 8 }, e: { r: 9, c: 8 } },
+      { s: { r: 8, c: 9 }, e: { r: 8, c: 10 } },
+      { s: { r: 8, c: 11 }, e: { r: 8, c: 12 } },
+      { s: { r: 8, c: 13 }, e: { r: 8, c: 14 } },
+      { s: { r: 8, c: 15 }, e: { r: 8, c: 16 } },
+      { s: { r: 8, c: 17 }, e: { r: 9, c: 17 } },
+      { s: { r: totalRow - 1, c: 0 }, e: { r: totalRow - 1, c: 9 } },
+      { s: { r: signRow - 1, c: 1 }, e: { r: signRow - 1, c: 3 } },
+      { s: { r: signRow - 1, c: 5 }, e: { r: signRow - 1, c: 8 } },
+      { s: { r: signRow, c: 5 }, e: { r: signRow, c: 8 } },
+      { s: { r: signRow - 1, c: 10 }, e: { r: signRow - 1, c: 12 } },
+      { s: { r: signRow - 1, c: 13 }, e: { r: signRow - 1, c: 16 } },
+      { s: { r: nameRow - 1, c: 1 }, e: { r: nameRow - 1, c: 3 } },
+      { s: { r: nameRow - 1, c: 5 }, e: { r: nameRow - 1, c: 8 } },
+      { s: { r: nameRow - 1, c: 10 }, e: { r: nameRow - 1, c: 12 } },
+      { s: { r: nameRow - 1, c: 13 }, e: { r: nameRow - 1, c: 16 } }
+    ];
+    ws["!cols"] = [
+      { wch: 7 }, { wch: 24 }, { wch: 24 }, { wch: 13 }, { wch: 10 }, { wch: 15 },
+      { wch: 12 }, { wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 14 }, { wch: 11 },
+      { wch: 14 }, { wch: 11 }, { wch: 14 }, { wch: 11 }, { wch: 14 }, { wch: 18 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "BC XUẤT NHẬP TỒN");
+    XLSX.writeFile(wb, `Ktt - XNT - 2026_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast("Đã xuất file Excel Ktt - XNT - 2026 chuẩn công thức!");
+  });
+
+  document.getElementById("btn-print-ktt-report")?.addEventListener("click", () => {
+    const list = Object.values(centralXntItems)
+      .filter(Boolean)
+      .sort((a, b) => (Number(a.order) || 9999) - (Number(b.order) || 9999));
+
+    let sumOpen = 0, sumIn = 0, sumOut = 0, sumClose = 0;
+    const rowsHtml = list.map((it, idx) => {
+      const c = computeKttRow(it);
+      sumOpen += c.openAmt; sumIn += c.inAmt; sumOut += c.outAmt; sumClose += c.closeAmt;
+      return `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${it.activeIngredient || ""}</td>
+          <td><strong>${it.name || ""}</strong></td>
+          <td>${it.strength || ""}</td>
+          <td style="text-align:center;">${it.unit || ""}</td>
+          <td>${it.regNo || ""}</td>
+          <td>${it.lot || ""}</td>
+          <td style="text-align:center;">${it.exp || ""}</td>
+          <td style="text-align:right;">${fmtMoney(c.price)}</td>
+          <td style="text-align:right;">${fmtQty(c.openQty)}</td>
+          <td style="text-align:right;">${fmtMoney(c.openAmt)}</td>
+          <td style="text-align:right;">${fmtQty(c.inQty)}</td>
+          <td style="text-align:right;">${fmtMoney(c.inAmt)}</td>
+          <td style="text-align:right;">${fmtQty(c.outQty)}</td>
+          <td style="text-align:right;">${fmtMoney(c.outAmt)}</td>
+          <td style="text-align:right;"><strong>${fmtQty(c.closeQty)}</strong></td>
+          <td style="text-align:right;"><strong>${fmtMoney(c.closeAmt)}</strong></td>
+          <td>${it.note || ""}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const win = window.open("", "_blank", "width=1250,height=850");
+    win.document.write(`
+      <html><head><title>Báo Cáo Xuất Nhập Tồn Kho Trung Tâm - 2026</title>
+      <style>
+        @page { size: landscape; margin: 12mm; }
+        body { font-family: 'Times New Roman', serif; font-size: 12px; color: #000; }
+        .top-hdr { display: flex; justify-content: space-between; text-align: center; font-weight: bold; }
+        h1 { text-align: center; font-size: 16px; margin: 12px 0 2px; text-transform: uppercase; }
+        .sub { text-align: center; font-style: italic; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+        th, td { border: 1px solid #000; padding: 4px 5px; }
+        th { background: #f2f2f2; text-align: center; }
+        .signs { display: flex; justify-content: space-around; text-align: center; margin-top: 22px; font-weight: bold; }
+      </style></head><body>
+      <div class="top-hdr">
+        <div>TRUNG TÂM CÔNG TÁC XÃ HỘI<br/>THÀNH PHỐ CẦN THƠ<br/>PHÒNG Y TẾ - PHỤC HỒI CHỨC NĂNG</div>
+        <div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br/>Độc lập - Tự do - Hạnh phúc</div>
+      </div>
+      <h1>BÁO CÁO XUẤT NHẬP TỒN KHO TRUNG TÂM</h1>
+      <div class="sub"><strong>${centralXntMeta.month}</strong><br/>${centralXntMeta.range}</div>
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">Số TT</th><th rowspan="2">Hoạt chất</th><th rowspan="2">Tên thuốc</th>
+            <th rowspan="2">Hàm lượng</th><th rowspan="2">Đơn vị tính</th><th rowspan="2">Số đăng ký</th>
+            <th rowspan="2">Lô sản xuất</th><th rowspan="2">Hạn sử dụng</th><th rowspan="2">Đơn giá</th>
+            <th colspan="2">Tồn đầu kì</th><th colspan="2">Nhập</th>
+            <th colspan="2">Xuất</th><th colspan="2">Tồn cuối kì</th><th rowspan="2">Ghi chú</th>
+          </tr>
+          <tr>
+            <th>Số lượng</th><th>Thành tiền</th>
+            <th>Số lượng</th><th>Thành tiền</th>
+            <th>Số lượng</th><th>Thành tiền</th>
+            <th>Số lượng</th><th>Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+          <tr style="font-weight:bold; background:#fafafa;">
+            <td colspan="10" style="text-align:center;">Tổng cộng:</td>
+            <td style="text-align:right;">${fmtMoney(sumOpen)}</td>
+            <td></td>
+            <td style="text-align:right;">${fmtMoney(sumIn)}</td>
+            <td></td>
+            <td style="text-align:right;">${fmtMoney(sumOut)}</td>
+            <td></td>
+            <td style="text-align:right;">${fmtMoney(sumClose)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="signs">
+        <div>NGƯỜI LẬP BÁO CÁO<br/><br/><br/><br/><br/>${centralXntMeta.creator}</div>
+        <div>TRƯỞNG PHÒNG<br/>Y TẾ - PHCN<br/><br/><br/><br/>${centralXntMeta.head}</div>
+        <div>KẾ TOÁN<br/><br/><br/><br/><br/>${centralXntMeta.accountant}</div>
+        <div>GIÁM ĐỐC<br/><br/><br/><br/><br/>${centralXntMeta.director}</div>
+      </div>
+      <script>window.print();<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  });
+
+  document.querySelectorAll("#oot-fac-tabs .sub-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#oot-fac-tabs .sub-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedOotFacility = btn.dataset.ootFac;
+      document.getElementById("oot-cur-fac-label").textContent = selectedOotFacility;
+      document.getElementById("btn-oot-cancel-edit").click();
+      renderOutOfTenderUI();
+    });
+  });
+
+  function renderOutOfTenderUI() {
+    const tbody = document.getElementById("oot-table-tbody");
+    if (!tbody) return;
+
+    const canEdit = canManageOutOfTenderForFacility(selectedOotFacility);
+    const banner = document.getElementById("oot-perm-banner");
+    const uploadLabel = document.getElementById("btn-upload-oot-label");
+    const formEl = document.getElementById("oot-item-form");
+
+    if (canEdit) {
+      banner.style.background = "#f0fdf4";
+      banner.style.border = "1px solid #86efac";
+      banner.style.color = "#166534";
+      banner.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Quyền Quản Lý Thuốc Ngoài Thầu (${selectedOotFacility}):</strong> Bạn được phép Upload file Excel, Thêm, Chỉnh sửa &amp; Xóa thuốc ngoài thầu của cơ sở này.`;
+      if (uploadLabel) uploadLabel.style.display = "inline-flex";
+      if (formEl) formEl.style.display = "block";
+    } else {
+      banner.style.background = "#fef2f2";
+      banner.style.border = "1px solid #fecaca";
+      banner.style.color = "#991b1b";
+      banner.innerHTML = `<i class="fa-solid fa-lock"></i> <strong>Khóa Quyền Chỉnh Sửa Chéo Cơ Sở:</strong> Dữ liệu thuốc ngoài thầu của <strong>${selectedOotFacility}</strong> chỉ cho phép <strong>Trưởng phòng</strong>, <strong>Lãnh đạo phòng</strong>, <strong>Dược tổng</strong> hoặc <strong>Dược ${selectedOotFacility}</strong> điều chỉnh.`;
+      if (uploadLabel) uploadLabel.style.display = "none";
+      if (formEl) formEl.style.display = "none";
+    }
+
+    const kw = (document.getElementById("oot-search-input")?.value || "").toLowerCase().trim();
+    const list = Object.values(outOfTenderItems)
+      .filter(it => it && it.facility === selectedOotFacility)
+      .sort((a, b) => (Number(a.order) || 9999) - (Number(b.order) || 9999))
+      .filter(it => !kw || (it.name || "").toLowerCase().includes(kw) || (it.group || "").toLowerCase().includes(kw) || (it.maker || "").toLowerCase().includes(kw));
+
+    tbody.innerHTML = list.map((it, idx) => {
+      const openQ = Number(it.openQty) || 0;
+      const inQ = Number(it.inQty) || 0;
+      const totalIn = openQ + inQ;
+      const outQ = Number(it.outQty) || 0;
+      const closeQ = totalIn - outQ;
+
+      const btns = canEdit ? `
+        <button type="button" class="btn-sm btn-warning" onclick="editOotItem('${it.id}')" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="btn-sm btn-danger-soft" onclick="deleteOotItem('${it.id}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+      ` : `<span style="color:#64748b;font-size:11px;"><i class="fa-solid fa-lock"></i> Khóa</span>`;
+
+      return `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><small style="color:#64748b;">${it.group || "---"}</small></td>
+          <td><strong>${it.name || ""}</strong></td>
+          <td>${it.strength || ""}</td>
+          <td style="text-align:center;">${it.unit || ""}</td>
+          <td>${it.maker || ""}</td>
+          <td style="text-align:right;">${fmtQty(openQ)}</td>
+          <td style="text-align:right;">${fmtQty(inQ)}</td>
+          <td style="text-align:right; font-weight:700;">${fmtQty(totalIn)}</td>
+          <td style="text-align:right; color:#b45309;">${fmtQty(outQ)}</td>
+          <td style="text-align:right; font-weight:800; color:${closeQ > 0 ? '#6d28d9' : '#dc2626'}; background:#faf5ff;">${fmtQty(closeQ)}</td>
+          <td style="text-align:center;">${it.exp || ""}</td>
+          <td>${it.note || ""}</td>
+          <td style="text-align:center; white-space:nowrap;">${btns}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="14" style="text-align:center; padding:14px; color:#64748b;">Chưa có danh mục thuốc / VTYT ngoài thầu tại ${selectedOotFacility}.</td></tr>`;
+  }
+
+  document.getElementById("oot-search-input")?.addEventListener("input", renderOutOfTenderUI);
+
+  document.getElementById("oot-item-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canManageOutOfTenderForFacility(selectedOotFacility)) {
+      alert(`Bạn không có quyền chỉnh sửa thuốc ngoài thầu tại ${selectedOotFacility}!`);
+      return;
+    }
+    const editId = document.getElementById("oot-edit-id").value;
+    const id = editId || ("OOT_" + Date.now());
+    const existing = outOfTenderItems[id] || {};
+    const payload = {
+      id,
+      facility: selectedOotFacility,
+      order: existing.order || (Object.keys(outOfTenderItems).length + 1),
+      group: document.getElementById("oot-f-group").value.trim(),
+      name: document.getElementById("oot-f-name").value.trim(),
+      strength: document.getElementById("oot-f-strength").value.trim(),
+      unit: document.getElementById("oot-f-unit").value.trim() || "Viên",
+      maker: document.getElementById("oot-f-maker").value.trim(),
+      exp: document.getElementById("oot-f-exp").value.trim(),
+      openQty: Number(document.getElementById("oot-f-open").value) || 0,
+      inQty: Number(document.getElementById("oot-f-in").value) || 0,
+      outQty: Number(document.getElementById("oot-f-out").value) || 0,
+      note: document.getElementById("oot-f-note").value.trim(),
+      updatedBy: currentUser.fullName,
+      updatedAt: new Date().toLocaleString("vi-VN")
+    };
+    await db.ref(`${ROOT}/out_of_tender_drugs/${id}`).set(payload);
+    await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `${editId ? 'Cập nhật' : 'Thêm'} thuốc ngoài thầu (${selectedOotFacility}): ${payload.name}`);
+    document.getElementById("btn-oot-cancel-edit").click();
+    showToast(`Đã lưu "${payload.name}" vào Thuốc ngoài thầu ${selectedOotFacility}!`);
+  });
+
+  window.editOotItem = (id) => {
+    const it = outOfTenderItems[id];
+    if (!it || !canManageOutOfTenderForFacility(it.facility)) return;
+    document.getElementById("oot-edit-id").value = it.id;
+    document.getElementById("oot-f-group").value = it.group || "";
+    document.getElementById("oot-f-name").value = it.name || "";
+    document.getElementById("oot-f-strength").value = it.strength || "";
+    document.getElementById("oot-f-unit").value = it.unit || "Viên";
+    document.getElementById("oot-f-maker").value = it.maker || "";
+    document.getElementById("oot-f-exp").value = it.exp || "";
+    document.getElementById("oot-f-open").value = it.openQty || 0;
+    document.getElementById("oot-f-in").value = it.inQty || 0;
+    document.getElementById("oot-f-out").value = it.outQty || 0;
+    document.getElementById("oot-f-note").value = it.note || "";
+    document.getElementById("oot-form-title").innerHTML = `<i class="fa-solid fa-pen"></i> Đang sửa thuốc ngoài thầu (${selectedOotFacility}): ${it.name}`;
+    document.getElementById("btn-oot-cancel-edit").style.display = "inline-flex";
+  };
+
+  document.getElementById("btn-oot-cancel-edit")?.addEventListener("click", () => {
+    document.getElementById("oot-item-form").reset();
+    document.getElementById("oot-edit-id").value = "";
+    document.getElementById("oot-form-title").innerHTML = `<i class="fa-solid fa-plus-circle"></i> Thêm / Cập Nhật Thuốc &amp; VTYT Ngoài Thầu (<span id="oot-cur-fac-label">${selectedOotFacility}</span>)`;
+    document.getElementById("btn-oot-cancel-edit").style.display = "none";
+  });
+
+  window.deleteOotItem = async (id) => {
+    const it = outOfTenderItems[id];
+    if (!it || !canManageOutOfTenderForFacility(it.facility)) return;
+    if (!confirm(`Xác nhận XÓA "${it.name}" khỏi danh sách ngoài thầu ${it.facility}?`)) return;
+    await db.ref(`${ROOT}/out_of_tender_drugs/${id}`).remove();
+    await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Xóa thuốc ngoài thầu (${it.facility}): ${it.name}`);
+    showToast(`Đã xóa "${it.name}"`);
+  };
+
+  function buildOotWorkbook(itemsList, facilityLabel) {
+    const ws = {};
+    const setC = (addr, val, formula = null) => {
+      if (formula) ws[addr] = { t: "n", f: formula, v: Number(val) || 0, z: "#,##0" };
+      else if (typeof val === "number") ws[addr] = { t: "n", v: val, z: "#,##0" };
+      else ws[addr] = { t: "s", v: String(val ?? "") };
+    };
+    setC("A1", `TRUNG TÂM CÔNG TÁC XÃ HỘI TP. CẦN THƠ - ${facilityLabel.toUpperCase()}`);
+    setC("H1", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+    setC("A2", "PHÒNG Y TẾ - PHỤC HỒI CHỨC NĂNG");
+    setC("H2", "Độc lập - Tự do - Hạnh phúc");
+    setC("A4", `DANH SÁCH BÁO CÁO XUẤT NHẬP TỒN THUỐC & VTYT NGOÀI THẦU - ${facilityLabel.toUpperCase()}`);
+
+    const headers = ["STT", "Nhóm thuốc / VTYT", "Tên thuốc / VTYT", "Hàm lượng", "Đơn vị tính", "Nhà sản xuất", "Tồn đầu kỳ", "Nhập trong kỳ", "Tổng nhập", "Xuất sử dụng", "Tồn cuối kỳ", "Hạn sử dụng", "Ghi chú"];
+    headers.forEach((h, i) => setC(`${XLSX.utils.encode_col(i)}6`, h));
+
+    const startR = 7;
+    itemsList.forEach((it, idx) => {
+      const r = startR + idx;
+      const openQ = Number(it.openQty) || 0;
+      const inQ = Number(it.inQty) || 0;
+      const totalIn = openQ + inQ;
+      const outQ = Number(it.outQty) || 0;
+      const closeQ = totalIn - outQ;
+
+      setC(`A${r}`, idx + 1);
+      setC(`B${r}`, it.group || "");
+      setC(`C${r}`, it.name || "");
+      setC(`D${r}`, it.strength || "");
+      setC(`E${r}`, it.unit || "Viên");
+      setC(`F${r}`, it.maker || "");
+      setC(`G${r}`, openQ);
+      setC(`H${r}`, inQ);
+      setC(`I${r}`, totalIn, `G${r}+H${r}`);
+      setC(`J${r}`, outQ);
+      setC(`K${r}`, closeQ, `I${r}-J${r}`);
+      setC(`L${r}`, it.exp || "");
+      setC(`M${r}`, it.note || "");
+    });
+
+    const endR = startR + Math.max(itemsList.length, 1) - 1;
+    ws["!ref"] = `A1:M${endR + 4}`;
+    ws["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+      { s: { r: 0, c: 7 }, e: { r: 0, c: 12 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 12 } }
+    ];
+    ws["!cols"] = [
+      { wch: 6 }, { wch: 20 }, { wch: 26 }, { wch: 12 }, { wch: 10 }, { wch: 22 },
+      { wch: 11 }, { wch: 12 }, { wch: 11 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 18 }
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "NGOAI_THAU_4CS");
+    return wb;
+  }
+
+  document.getElementById("btn-download-oot-template")?.addEventListener("click", () => {
+    const sampleRows = [
+      { group: "I. Thuốc cấp cứu", name: "Hydrocortison 100mg", strength: "100mg", unit: "Cặp", maker: "Otsuka", openQty: 16, inQty: 0, outQty: 0, exp: "21/07/2027", note: "" },
+      { group: "III. Thuốc giảm đau", name: "Hapacol 650mg", strength: "650mg", unit: "Viên", maker: "DHG Pharma", openQty: 1000, inQty: 2000, outQty: 500, exp: "17/11/2028", note: "" }
+    ];
+    const wb = buildOotWorkbook(sampleRows, selectedOotFacility);
+    XLSX.writeFile(wb, `Mau_Thuoc_Ngoai_Thau_Chuan_4CS.xlsx`);
+    showToast("Đã tải file Excel Mẫu Chuẩn 4 Cơ Sở!");
+  });
+
+  document.getElementById("btn-export-oot-excel")?.addEventListener("click", () => {
+    const list = Object.values(outOfTenderItems)
+      .filter(it => it && it.facility === selectedOotFacility)
+      .sort((a, b) => (Number(a.order) || 9999) - (Number(b.order) || 9999));
+    const wb = buildOotWorkbook(list, selectedOotFacility);
+    XLSX.writeFile(wb, `Thuoc_Ngoai_Thau_${selectedOotFacility.replace(/\s+/g, "_")}.xlsx`);
+    showToast(`Đã xuất file Excel Thuốc ngoài thầu ${selectedOotFacility}!`);
+  });
+
+  document.getElementById("input-upload-oot-excel")?.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!canManageOutOfTenderForFacility(selectedOotFacility)) {
+      alert(`Bạn không có quyền upload thuốc ngoài thầu cho ${selectedOotFacility}!`);
+      return;
+    }
+
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      let formatType = "UNIFIED";
+      let startRow = 6;
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        const line = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
+        if (line.includes("tồn tháng trước") && line.includes("xuất theo phiếu lĩnh")) {
+          formatType = "CS1_FORMAT"; startRow = i + 1; break;
+        }
+        if (line.includes("tên thuốc và") && line.includes("nhà sản xuất")) {
+          formatType = "CS2_FORMAT"; startRow = i + 3; break;
+        }
+        if (line.includes("nhóm thuốc / vtyt") && line.includes("tồn đầu kỳ")) {
+          formatType = "UNIFIED"; startRow = i + 1; break;
+        }
+      }
+
+      const formatDateCell = (val) => {
+        if (typeof val === "number" && val > 20000) {
+          const d = XLSX.SSF.parse_date_code(val);
+          if (d) return `${String(d.d).padStart(2, "0")}/${String(d.m).padStart(2, "0")}/${d.y}`;
+        }
+        return String(val || "").trim();
+      };
+
+      const parsed = [];
+      let currentGroup = "";
+      for (let r = startRow; r < rows.length; r++) {
+        const row = rows[r];
+        const colA = String(row[0] || "").trim();
+        const colB = String(row[1] || "").trim();
+        if (!colA && !colB) continue;
+        if (colA.toLowerCase().includes("người lập") || colB.toLowerCase().includes("quản lý dược") || colB.toLowerCase().includes("người lập")) break;
+
+        if (formatType === "CS2_FORMAT") {
+          if (isNaN(Number(colA)) && !colB) {
+            currentGroup = colA;
+            continue;
+          }
+          if (!colB) continue;
+          parsed.push({
+            group: currentGroup,
+            name: colB.replace(/\s+/g, " "),
+            strength: "",
+            unit: String(row[2] || "Viên").trim(),
+            maker: String(row[4] || "").trim(),
+            openQty: Number(row[3]) || 0,
+            inQty: 0,
+            outQty: 0,
+            exp: formatDateCell(row[5]),
+            note: String(row[6] || "").trim()
+          });
+        } else if (formatType === "CS1_FORMAT") {
+          if (!colB) continue;
+          parsed.push({
+            group: "Thuốc & VTYT ngoài thầu",
+            name: colB.replace(/\s+/g, " "),
+            strength: String(row[2] || "").trim(),
+            unit: String(row[3] || "Viên").trim(),
+            maker: "",
+            openQty: Number(row[4]) || 0,
+            inQty: Number(row[5]) || 0,
+            outQty: Number(row[7]) || 0,
+            exp: formatDateCell(row[9]),
+            note: ""
+          });
+        } else {
+          const name = String(row[2] || "").trim();
+          if (!name) continue;
+          parsed.push({
+            group: colB,
+            name,
+            strength: String(row[3] || "").trim(),
+            unit: String(row[4] || "Viên").trim(),
+            maker: String(row[5] || "").trim(),
+            openQty: Number(row[6]) || 0,
+            inQty: Number(row[7]) || 0,
+            outQty: Number(row[9]) || 0,
+            exp: formatDateCell(row[11]),
+            note: String(row[12] || "").trim()
+          });
+        }
+      }
+
+      if (parsed.length === 0) {
+        alert("Không tìm thấy dòng thuốc hợp lệ trong file Excel đã chọn!");
+        return;
+      }
+
+      if (!confirm(`Nhận diện được ${parsed.length} mặt hàng ngoài thầu. Xác nhận cập nhật lên ${selectedOotFacility}?`)) return;
+
+      const updates = {};
+      Object.entries(outOfTenderItems).forEach(([k, v]) => {
+        if (v && v.facility === selectedOotFacility) updates[k] = null;
+      });
+      parsed.forEach((item, idx) => {
+        const id = `OOT_${FAC_TO_WH_KEY[selectedOotFacility]}_${Date.now()}_${idx + 1}`;
+        updates[id] = {
+          ...item,
+          id,
+          facility: selectedOotFacility,
+          order: idx + 1,
+          updatedBy: currentUser.fullName,
+          updatedAt: new Date().toLocaleString("vi-VN")
+        };
+      });
+
+      await db.ref(`${ROOT}/out_of_tender_drugs`).update(updates);
+      await writeAuditLog(currentUser.fullName, currentUser.workingFacility, `Upload Excel Thuốc ngoài thầu ${selectedOotFacility} (${parsed.length} mặt hàng)`);
+      showToast(`Đã nạp thành công ${parsed.length} mặt hàng ngoài thầu cho ${selectedOotFacility}!`);
+    } catch (err) {
+      alert("Lỗi đọc file Excel ngoài thầu: " + err.message);
+    } finally {
+      e.target.value = "";
+    }
+  });
+// =========================================================================================
+// MODULE QUẢN LÝ DƯỢC TỔNG & 4 CƠ SỞ (ĐỒNG BỘ TRONG THẦU XNT + NGOÀI THẦU 11 CỘT EXCEL)
+// =========================================================================================
+(function initPharmacy4CSEngine() {
+  const FAC_NAMES = {
+    KHO_TONG: "Kho Dược Tổng",
+    TSC: "Trụ Sở Chính (TSC)",
+    CS1: "Cơ Sở 1 (CS1)",
+    CS2: "Cơ Sở 2 (CS2)",
+    CS3: "Cơ Sở 3 (CS3)"
+  };
+
+  window.Pharmacy4CS_Hooks = window.Pharmacy4CS_Hooks || {
+    onBeforeSaveItem: null,
+    onAfterDistribute: null,
+    onCustomReportFilter: null
+  };
+
+  let activeFac = "CS1";
+  let activeMode = "IN_TENDER"; // IN_TENDER | OUT_TENDER | CLOUD_LOGS
+  let p4State = {
+    inTender: { KHO_TONG: {}, TSC: {}, CS1: {}, CS2: {}, CS3: {} },
+    outTender: { KHO_TONG: {}, TSC: {}, CS1: {}, CS2: {}, CS3: {} },
+    pendingPulls: { TSC: {}, CS1: {}, CS2: {}, CS3: {} },
+    logs: {},
+    meta: {}
+  };
+
+  // --- 1. LẤY ĐÚNG TÀI KHOẢN ĐANG ĐĂNG NHẬP TRONG SCOPE CHÍNH ---
+  function getActiveUser() {
+    try {
+      if (typeof currentUser !== "undefined" && currentUser) return currentUser;
+    } catch (e) {}
+    return window.currentUser || null;
+  }
+
+  function fbPath(subPath) {
+    const rootNode = (typeof ROOT !== "undefined" && ROOT) ? ROOT : "ttctxh_cantho_v2";
+    return `${rootNode}/pharmacy_4cs_v2/${subPath}`;
+  }
+  function fbSetData(subPath, val) {
+    if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).set(val);
+    if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).set(val);
+    return Promise.resolve();
+  }
+  function fbUpdateData(subPath, val) {
+    if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).update(val);
+    if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).update(val);
+    return Promise.resolve();
+  }
+  function fbRemoveData(subPath) {
+    if (typeof db !== "undefined" && db && db.ref) return db.ref(fbPath(subPath)).remove();
+    if (window.firebase && firebase.database) return firebase.database().ref(fbPath(subPath)).remove();
+    return Promise.resolve();
+  }
+  function fbListenRoot(cb) {
+    if (typeof db !== "undefined" && db && db.ref) {
+      db.ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}));
+    } else if (window.firebase && firebase.database) {
+      firebase.database().ref(fbPath("")).on("value", (snap) => cb(snap.val() || {}));
+    }
+  }
+
+  // --- 2. PHÂN QUYỀN TUYỆT ĐỐI: LÃNH ĐẠO / DƯỢC TỔNG + DƯỢC ĐÚNG CƠ SỞ ---
+  function normalizeFacCode(raw) {
+    if (!raw) return "";
+    const s = String(raw).toUpperCase().trim();
+    if (s.includes("TRỤ SỞ") || s === "TSC") return "TSC";
+    if (s.includes("CƠ SỞ 1") || s === "CS1") return "CS1";
+    if (s.includes("CƠ SỞ 2") || s === "CS2") return "CS2";
+    if (s.includes("CƠ SỞ 3") || s === "CS3") return "CS3";
+    if (s.includes("TỔNG") || s === "KHO_TONG") return "KHO_TONG";
+    return s;
+  }
+
+  function isLeaderOrTotalPharm() {
+    const u = getActiveUser();
+    if (!u) return false;
+    const name = (u.fullName || "").toLowerCase();
+    const role = (u.role || "").toLowerCase();
+    const uname = (u.username || "").toLowerCase();
+    return (
+      name.includes("nguyễn tuấn hiền") ||
+      uname === "bstuanhien" ||
+      role.includes("trưởng phòng") ||
+      role.includes("lãnh đạo") ||
+      role.includes("dược tổng")
+    );
+  }
+
+  function canEditFacility(facCode) {
+    const u = getActiveUser();
+    if (!u) return false;
+    if (isLeaderOrTotalPharm()) return true;
+    if (facCode === "KHO_TONG") return false;
+    const userFac = normalizeFacCode(u.workingFacility || u.facility);
+    return userFac === facCode;
+  }
+
+  function assertCanEdit(facCode) {
+    if (!canEditFacility(facCode)) {
+      alert(`TỪ CHỐI THAO TÁC: Bạn không có quyền chỉnh sửa/xóa tại ${FAC_NAMES[facCode] || facCode}. Chỉ Lãnh đạo Phòng Dược Tổng và Dược phụ trách cơ sở này mới được thao tác!`);
+      return false;
+    }
+    return true;
+  }
+
+  function pushCloudLog(fac, sourceType, actionType, itemName, qty, note) {
+    const id = "LOG_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    const now = new Date();
+    const ts = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const u = getActiveUser() || {};
+    return fbSetData(`logs/${id}`, {
+      id, timestamp: ts, epoch: now.getTime(),
+      facility: fac, sourceType, actionType, itemName,
+      qty: Number(qty) || 0, note: note || "",
+      actor: u.fullName || "Hệ thống tự động"
+    });
+  }
+
+  // --- 3. HIỂN THỊ PHÂN QUYỀN & NÚT RÚT NHANH TỪ KHO TỔNG ---
+  function renderPermissionAndPullBanner() {
+    const u = getActiveUser();
+    const banner = document.getElementById("p4-permission-banner");
+    const editable = canEditFacility(activeFac);
+    document.querySelectorAll(".p4-cur-fac-label").forEach(el => el.textContent = FAC_NAMES[activeFac]);
+
+    if (!u) {
+      banner.className = "p4-perm-lock";
+      banner.innerHTML = `<i class="fa-solid fa-circle-info"></i> Đang đồng bộ thông tin tài khoản đăng nhập...`;
+    } else if (editable) {
+      banner.className = "p4-perm-ok";
+      banner.innerHTML = `<i class="fa-solid fa-shield-check"></i> <strong>Quyền Quản Trị ${FAC_NAMES[activeFac]} (${u.fullName} – ${u.role || ""}):</strong> Bạn được phép Up file Excel Trong thầu / Ngoài thầu, thêm mới, chỉnh sửa, xóa và rút thuốc từ Kho Tổng.`;
+    } else {
+      banner.className = "p4-perm-lock";
+      banner.innerHTML = `<i class="fa-solid fa-lock"></i> <strong>Chế Độ Chỉ Xem (${FAC_NAMES[activeFac]}):</strong> Tài khoản <strong>${u.fullName}</strong> (${u.workingFacility || u.facility || ""}) không phụ trách cơ sở này nên chỉ được xem và in báo cáo.`;
+    }
+
+    const showInput = editable ? "block" : "none";
+    const showBtn = editable ? "inline-flex" : "none";
+    document.getElementById("p4-form-in-tender-box").style.display = showInput;
+    document.getElementById("p4-form-out-tender-box").style.display = showInput;
+    document.getElementById("btn-p4-up-in").style.display = showBtn;
+    document.getElementById("btn-p4-up-out").style.display = showBtn;
+
+    ["TSC", "CS1", "CS2", "CS3"].forEach(fc => {
+      const pulls = Object.values(p4State.pendingPulls[fc] || {});
+      const badge = document.getElementById(`p4-badge-${fc}`);
+      if (badge) {
+        badge.style.display = pulls.length > 0 ? "inline-block" : "none";
+        badge.textContent = `${pulls.length} mới`;
+      }
+    });
+
+    const pullBox = document.getElementById("p4-pull-from-total-banner");
+    if (activeFac !== "KHO_TONG") {
+      const curPulls = Object.values(p4State.pendingPulls[activeFac] || {});
+      if (curPulls.length > 0) {
+        pullBox.style.display = "block";
+        document.getElementById("p4-pull-list-text").innerHTML = curPulls
+          .map(p => `• <strong>${p.name}</strong> (${p.strength || ""}) – Lô: ${p.lot || "---"} – SL mới chia: <strong>${p.qty} ${p.unit}</strong>`)
+          .join("<br/>");
+        document.getElementById("btn-p4-pull-all").style.display = editable ? "inline-flex" : "none";
+      } else {
+        pullBox.style.display = "none";
+      }
+    } else {
+      pullBox.style.display = "none";
+    }
+  }
+
+  // --- 4. BẢNG THUỐC & TTB TRONG THẦU (MẪU XNT) ---
+  function renderInTenderTable() {
+    const tbody = document.getElementById("p4-in-tbody");
+    const kw = (document.getElementById("p4-in-search").value || "").toLowerCase().trim();
+    const flt = document.getElementById("p4-in-filter").value;
+    const editable = canEditFacility(activeFac);
+    const itemsObj = p4State.inTender[activeFac] || {};
+    const pullsList = activeFac !== "KHO_TONG" ? Object.values(p4State.pendingPulls[activeFac] || {}) : [];
+
+    let list = Object.values(itemsObj);
+    if (flt === "Thuốc trong thầu" || flt === "TTB trong thầu") {
+      list = list.filter(x => (x.type || "Thuốc trong thầu") === flt);
+    }
+    if (kw) {
+      list = list.filter(x => `${x.active || ""} ${x.name || ""} ${x.reg || ""} ${x.lot || ""}`.toLowerCase().includes(kw));
+    }
+
+    let totalEndVal = 0;
+    const lowAlerts = [];
+    const rowsHtml = [];
+
+    list.forEach((it, idx) => {
+      const price = Number(it.price) || 0;
+      const openQty = Number(it.openQty) || 0;
+      const impQty = Number(it.impQty) || 0;
+      const expQty = Number(it.expQty) || 0;
+      const endQty = Math.max(0, openQty + impQty - expQty);
+      const minStock = Number(it.minStock) || 0;
+      const isLow = (minStock > 0 && endQty <= minStock) || endQty === 0;
+      if (flt === "LOW" && !isLow) return;
+      if (minStock > 0 && endQty <= minStock) lowAlerts.push(`[Trong thầu] ${it.name} (Còn ${endQty}/${minStock} ${it.unit})`);
+
+      totalEndVal += endQty * price;
+      const matchedPull = pullsList.find(p => (p.name || "").toLowerCase() === (it.name || "").toLowerCase() && (p.lot || "") === (it.lot || ""));
+
+      let actionBtns = `<span style="color:#94a3b8;font-size:11px;">Chỉ xem</span>`;
+      if (editable) {
+        if (activeFac === "KHO_TONG") {
+          actionBtns = `
+            <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="p4-btn p4-btn-amber p4-btn-sm" onclick="window.p4EditInTender('${it.id}')"><i class="fa-solid fa-pen"></i> Sửa</button>
+              <button type="button" class="p4-btn p4-btn-teal p4-btn-sm" onclick="window.p4DistributeFromTotal('${it.id}')"><i class="fa-solid fa-share-from-square"></i> Đẩy về CS</button>
+              <button type="button" class="p4-btn p4-btn-red p4-btn-sm" onclick="window.p4DeleteInTender('${it.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div>`;
+        } else {
+          const pullBtn = matchedPull
+            ? `<button type="button" class="p4-btn p4-btn-green p4-btn-sm" onclick="window.p4PullSingleItem('${matchedPull.id}')"><i class="fa-solid fa-download"></i> Rút +${matchedPull.qty}</button>`
+            : `<button type="button" class="p4-btn p4-btn-blue p4-btn-sm" onclick="window.p4QuickPullFromTotalByName('${it.id}')"><i class="fa-solid fa-truck-ramp-box"></i> Rút Kho Tổng</button>`;
+          actionBtns = `
+            <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="p4-btn p4-btn-amber p4-btn-sm" onclick="window.p4EditInTender('${it.id}')"><i class="fa-solid fa-pen"></i> Sửa</button>
+              ${pullBtn}
+              <button type="button" class="p4-btn p4-btn-red p4-btn-sm" onclick="window.p4DeleteInTender('${it.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div>`;
+        }
+      }
+
+      rowsHtml.push(`
+        <tr class="${endQty === 0 ? "p4-zero-row" : ""}">
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${it.active || ""}</td>
+          <td><strong>${it.name || ""}</strong></td>
+          <td style="text-align:center;">${it.strength || ""}</td>
+          <td style="text-align:center;">${it.unit || ""}</td>
+          <td style="text-align:center;">${it.reg || ""}</td>
+          <td style="text-align:center;">${it.lot || ""}</td>
+          <td style="text-align:center;">${it.exp || ""}</td>
+          <td style="text-align:right;">${price.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right;">${openQty.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right;">${(openQty * price).toLocaleString("vi-VN")}</td>
+          <td style="text-align:right; color:#15803d; font-weight:700;">${impQty.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right;">${(impQty * price).toLocaleString("vi-VN")}</td>
+          <td style="text-align:right; color:#b45309; font-weight:700;">${expQty.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right;">${(expQty * price).toLocaleString("vi-VN")}</td>
+          <td style="text-align:right; font-weight:800; color:${endQty === 0 ? "#dc2626" : "#0369a1"};">${endQty.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right; font-weight:700;">${(endQty * price).toLocaleString("vi-VN")}</td>
+          <td style="text-align:center;">≤ ${minStock}</td>
+          <td>${it.note || ""}</td>
+          <td style="text-align:center;">${actionBtns}</td>
+        </tr>
+      `);
+    });
+
+    tbody.innerHTML = rowsHtml.join("") || `<tr><td colspan="20" style="text-align:center; padding:18px; color:#64748b;">Chưa có dữ liệu thuốc/TTB trong thầu tại ${FAC_NAMES[activeFac]}. Bạn có thể bấm nút <strong>"Up Excel Trong Thầu (XNT)"</strong> ở trên.</td></tr>`;
+    document.getElementById("p4-in-summary").textContent = `Tổng số dòng: ${list.length} • Tổng giá trị tồn cuối kỳ: ${totalEndVal.toLocaleString("vi-VN")} VNĐ`;
+    if (activeMode === "IN_TENDER") updateLowStockBanner(lowAlerts);
+  }
+
+  // --- 5. BẢNG THUỐC & TTB NGOÀI THẦU (ĐÚNG 11 CỘT FILE EXCEL CỦA BẠN) ---
+  function renderOutTenderTable() {
+    const tbody = document.getElementById("p4-out-tbody");
+    const kw = (document.getElementById("p4-out-search").value || "").toLowerCase().trim();
+    const flt = document.getElementById("p4-out-filter").value;
+    const editable = canEditFacility(activeFac);
+    const itemsObj = p4State.outTender[activeFac] || {};
+
+    let list = Object.values(itemsObj);
+    if (flt === "Thuốc" || flt === "Trang thiết bị") {
+      list = list.filter(x => (x.type || "Thuốc") === flt);
+    }
+    if (kw) {
+      list = list.filter(x => `${x.code || ""} ${x.name || ""} ${x.lot || ""}`.toLowerCase().includes(kw));
+    }
+
+    let totalQty = 0;
+    let totalAmount = 0;
+    const lowAlerts = [];
+    const html = [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    list.forEach((it, idx) => {
+      const qty = Number(it.qty) || 0;
+      const price = Number(it.price) || 0;
+      const minStock = Number(it.minStock) || 0;
+      const amount = qty * price;
+      const isLow = qty === 0 || (minStock > 0 && qty <= minStock);
+      const isExpired = it.exp && /^\d{4}-\d{2}-\d{2}$/.test(it.exp) && it.exp < todayIso;
+
+      if (flt === "LOW" && !isLow) return;
+      if (isLow) lowAlerts.push(`[Ngoài thầu] ${it.name} (Còn ${qty}/${minStock} ${it.unit})`);
+
+      totalQty += qty;
+      totalAmount += amount;
+
+      const rowCls = isExpired ? "p4-expired-row" : (qty === 0 ? "p4-zero-row" : "");
+      const actionHtml = editable
+        ? `<div style="display:flex; gap:5px; justify-content:center;">
+             <button type="button" class="p4-btn p4-btn-amber p4-btn-sm" onclick="window.p4EditOutTender('${it.id}')"><i class="fa-solid fa-pen"></i> Sửa</button>
+             <button type="button" class="p4-btn p4-btn-red p4-btn-sm" onclick="window.p4DeleteOutTender('${it.id}')"><i class="fa-solid fa-trash"></i> Xóa</button>
+           </div>`
+        : `<span style="color:#94a3b8;font-size:11px;">Chỉ xem</span>`;
+
+      html.push(`
+        <tr class="${rowCls}">
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center; font-weight:700;">${it.facCode || activeFac}</td>
+          <td style="text-align:center;">${it.source || "NGOAI_THAU"}</td>
+          <td style="text-align:center;">${it.type || "Thuốc"}</td>
+          <td style="text-align:center; font-weight:700; color:#0369a1;">${it.code || ""}</td>
+          <td><strong>${it.name || ""}</strong></td>
+          <td style="text-align:center;">${it.unit || "Viên"}</td>
+          <td style="text-align:right; font-weight:800; color:${qty === 0 ? "#dc2626" : "#15803d"};">${qty.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right;">${price.toLocaleString("vi-VN")}</td>
+          <td style="text-align:right; font-weight:700;">${amount.toLocaleString("vi-VN")}</td>
+          <td style="text-align:center;">${it.lot || ""}</td>
+          <td style="text-align:center; color:${isExpired ? "#dc2626" : "#1e293b"}; font-weight:${isExpired ? "800" : "400"};">${it.exp || ""}</td>
+          <td style="text-align:center;">${minStock}</td>
+          <td style="text-align:center;">${actionHtml}</td>
+        </tr>
+      `);
+    });
+
+    tbody.innerHTML = html.join("") || `<tr><td colspan="14" style="text-align:center; padding:18px; color:#64748b;">Chưa có dữ liệu thuốc/TTB ngoài thầu tại ${FAC_NAMES[activeFac]}. Bạn có thể bấm nút <strong>"Up Excel Ngoài Thầu (11 Cột)"</strong> ở trên.</td></tr>`;
+    document.getElementById("p4-out-summary").textContent = `Tổng dòng: ${list.length} • Tổng SL: ${totalQty.toLocaleString("vi-VN")} • Thành tiền: ${totalAmount.toLocaleString("vi-VN")} VNĐ`;
+    if (activeMode === "OUT_TENDER") updateLowStockBanner(lowAlerts);
+  }
+
+  function updateLowStockBanner(alerts) {
+    const box = document.getElementById("p4-low-stock-alert");
+    const tags = document.getElementById("p4-low-stock-tags");
+    if (!alerts || alerts.length === 0) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    tags.innerHTML = alerts.slice(0, 20).map(t => `<span style="background:#fee2e2;color:#991b1b;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;">${t}</span>`).join(" ");
+  }
+
+  // --- 6. LỊCH SỬ ĐÁM MÂY ---
+  function renderCloudLogsTable() {
+    const tbody = document.getElementById("p4-logs-tbody");
+    const kw = (document.getElementById("p4-log-search").value || "").toLowerCase().trim();
+    const logs = Object.values(p4State.logs || {})
+      .filter(l => l.facility === activeFac || isLeaderOrTotalPharm())
+      .filter(l => !kw || `${l.itemName} ${l.actor} ${l.note} ${l.actionType}`.toLowerCase().includes(kw))
+      .sort((a, b) => (b.epoch || 0) - (a.epoch || 0));
+
+    tbody.innerHTML = logs.map(l => {
+      const canDel = canEditFacility(l.facility);
+      return `
+        <tr>
+          <td style="text-align:center;">${l.timestamp || ""}</td>
+          <td style="text-align:center;"><strong>${FAC_NAMES[l.facility] || l.facility}</strong></td>
+          <td style="text-align:center;">${l.sourceType || ""}</td>
+          <td style="text-align:center;"><span style="font-weight:700;color:#0369a1;">${l.actionType || ""}</span></td>
+          <td><strong>${l.itemName || ""}</strong></td>
+          <td style="text-align:right;font-weight:800;">${(Number(l.qty) || 0).toLocaleString("vi-VN")}</td>
+          <td>${l.note || ""}</td>
+          <td>${l.actor || ""}</td>
+          <td style="text-align:center;">
+            ${canDel ? `<button type="button" class="p4-btn p4-btn-red p4-btn-sm" onclick="window.p4DeleteCloudLog('${l.id}')"><i class="fa-solid fa-trash"></i> Xóa</button>` : `<span style="color:#94a3b8;font-size:11px;">Khóa</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="9" style="text-align:center;padding:16px;color:#64748b;">Chưa có lịch sử xuất nhập trên đám mây.</td></tr>`;
+  }
+
+  // --- 7. LƯU / SỬA / XÓA TRONG THẦU & NGOÀI THẦU ---
+  document.getElementById("btn-p4-in-save").addEventListener("click", async () => {
+    if (!assertCanEdit(activeFac)) return;
+    const editId = document.getElementById("p4-in-edit-id").value;
+    const id = editId || ("IN_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5));
+    const item = {
+      id,
+      type: document.getElementById("p4-in-type").value,
+      active: document.getElementById("p4-in-active").value.trim(),
+      name: document.getElementById("p4-in-name").value.trim(),
+      strength: document.getElementById("p4-in-strength").value.trim(),
+      unit: document.getElementById("p4-in-unit").value.trim() || "Viên",
+      reg: document.getElementById("p4-in-reg").value.trim(),
+      lot: document.getElementById("p4-in-lot").value.trim(),
+      exp: document.getElementById("p4-in-exp").value.trim(),
+      price: Number(document.getElementById("p4-in-price").value) || 0,
+      openQty: Number(document.getElementById("p4-in-open").value) || 0,
+      impQty: Number(document.getElementById("p4-in-imp").value) || 0,
+      expQty: Number(document.getElementById("p4-in-exp-qty").value) || 0,
+      minStock: Number(document.getElementById("p4-in-min").value) || 0,
+      note: document.getElementById("p4-in-note").value.trim()
+    };
+    if (!item.name) return alert("Vui lòng nhập Tên thuốc / TTB!");
+    await fbSetData(`inTender/${activeFac}/${id}`, item);
+    await pushCloudLog(activeFac, "Trong thầu", editId ? "Cập nhật trong thầu" : "Nhập trong thầu", item.name, item.impQty || item.openQty, `Lô: ${item.lot}`);
+    resetInTenderForm();
+    if (typeof showToast === "function") showToast(`Đã lưu ${item.name} vào ${FAC_NAMES[activeFac]}!`);
+  });
+
+  function resetInTenderForm() {
+    document.getElementById("p4-in-edit-id").value = "";
+    ["p4-in-active", "p4-in-name", "p4-in-strength", "p4-in-reg", "p4-in-lot", "p4-in-exp", "p4-in-note"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("p4-in-price").value = 0;
+    document.getElementById("p4-in-open").value = 0;
+    document.getElementById("p4-in-imp").value = 0;
+    document.getElementById("p4-in-exp-qty").value = 0;
+    document.getElementById("btn-p4-in-cancel-edit").style.display = "none";
+  }
+  document.getElementById("btn-p4-in-cancel-edit").addEventListener("click", resetInTenderForm);
+
+  window.p4EditInTender = (id) => {
+    if (!assertCanEdit(activeFac)) return;
+    const it = (p4State.inTender[activeFac] || {})[id];
+    if (!it) return;
+    document.getElementById("p4-in-edit-id").value = it.id;
+    document.getElementById("p4-in-type").value = it.type || "Thuốc trong thầu";
+    document.getElementById("p4-in-active").value = it.active || "";
+    document.getElementById("p4-in-name").value = it.name || "";
+    document.getElementById("p4-in-strength").value = it.strength || "";
+    document.getElementById("p4-in-unit").value = it.unit || "Viên";
+    document.getElementById("p4-in-reg").value = it.reg || "";
+    document.getElementById("p4-in-lot").value = it.lot || "";
+    document.getElementById("p4-in-exp").value = it.exp || "";
+    document.getElementById("p4-in-price").value = it.price || 0;
+    document.getElementById("p4-in-open").value = it.openQty || 0;
+    document.getElementById("p4-in-imp").value = it.impQty || 0;
+    document.getElementById("p4-in-exp-qty").value = it.expQty || 0;
+    document.getElementById("p4-in-min").value = it.minStock || 20;
+    document.getElementById("p4-in-note").value = it.note || "";
+    document.getElementById("btn-p4-in-cancel-edit").style.display = "inline-flex";
+  };
+
+  window.p4DeleteInTender = async (id) => {
+    if (!assertCanEdit(activeFac)) return;
+    const it = (p4State.inTender[activeFac] || {})[id];
+    if (!it || !confirm(`Xác nhận xóa "${it.name}"?`)) return;
+    await fbRemoveData(`inTender/${activeFac}/${id}`);
+    await pushCloudLog(activeFac, "Trong thầu", "Xóa mặt hàng", it.name, 0, "");
+  };
+
+  // Lưu / Sửa / Xóa Ngoài thầu (11 cột)
+  document.getElementById("btn-p4-out-save").addEventListener("click", async () => {
+    if (!assertCanEdit(activeFac)) return;
+    const editId = document.getElementById("p4-out-edit-id").value;
+    const id = editId || ("OUT_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5));
+    const pType = document.getElementById("p4-out-type").value;
+    let code = document.getElementById("p4-out-code").value.trim();
+    if (!code) {
+      const prefix = pType === "Trang thiết bị" ? "TTB-NT-" : "TH-NT-";
+      const nextNum = String(Object.keys(p4State.outTender[activeFac] || {}).length + 1).padStart(3, "0");
+      code = prefix + nextNum;
+    }
+    const item = {
+      id,
+      facCode: activeFac,
+      source: "NGOAI_THAU",
+      type: pType,
+      code,
+      name: document.getElementById("p4-out-name").value.trim(),
+      unit: document.getElementById("p4-out-unit").value.trim() || "Viên",
+      qty: Number(document.getElementById("p4-out-qty").value) || 0,
+      price: Number(document.getElementById("p4-out-price").value) || 0,
+      lot: document.getElementById("p4-out-lot").value.trim() || `LO-${activeFac}`,
+      exp: document.getElementById("p4-out-exp").value.trim(),
+      minStock: Number(document.getElementById("p4-out-min").value) || 0
+    };
+    if (!item.name) return alert("Vui lòng nhập Ten_Thuoc_TTB!");
+    await fbSetData(`outTender/${activeFac}/${id}`, item);
+    await pushCloudLog(activeFac, "Ngoài thầu", editId ? "Cập nhật ngoài thầu" : "Thêm ngoài thầu", item.name, item.qty, `${item.code} • Lô: ${item.lot}`);
+    resetOutTenderForm();
+    if (typeof showToast === "function") showToast(`Đã lưu ${item.name} (${item.code}) vào ${FAC_NAMES[activeFac]}!`);
+  });
+
+  function resetOutTenderForm() {
+    document.getElementById("p4-out-edit-id").value = "";
+    ["p4-out-code", "p4-out-name", "p4-out-lot", "p4-out-exp"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("p4-out-qty").value = 0;
+    document.getElementById("p4-out-price").value = 0;
+    document.getElementById("p4-out-min").value = 10;
+    document.getElementById("btn-p4-out-cancel-edit").style.display = "none";
+  }
+  document.getElementById("btn-p4-out-cancel-edit").addEventListener("click", resetOutTenderForm);
+
+  window.p4EditOutTender = (id) => {
+    if (!assertCanEdit(activeFac)) return;
+    const it = (p4State.outTender[activeFac] || {})[id];
+    if (!it) return;
+    document.getElementById("p4-out-edit-id").value = it.id;
+    document.getElementById("p4-out-type").value = it.type || "Thuốc";
+    document.getElementById("p4-out-code").value = it.code || "";
+    document.getElementById("p4-out-name").value = it.name || "";
+    document.getElementById("p4-out-unit").value = it.unit || "Viên";
+    document.getElementById("p4-out-qty").value = it.qty || 0;
+    document.getElementById("p4-out-price").value = it.price || 0;
+    document.getElementById("p4-out-lot").value = it.lot || "";
+    document.getElementById("p4-out-exp").value = it.exp || "";
+    document.getElementById("p4-out-min").value = it.minStock || 0;
+    document.getElementById("btn-p4-out-cancel-edit").style.display = "inline-flex";
+  };
+
+  window.p4DeleteOutTender = async (id) => {
+    if (!assertCanEdit(activeFac)) return;
+    const it = (p4State.outTender[activeFac] || {})[id];
+    if (!it || !confirm(`Xác nhận xóa "${it.name}" (${it.code})?`)) return;
+    await fbRemoveData(`outTender/${activeFac}/${id}`);
+    await pushCloudLog(activeFac, "Ngoài thầu", "Xóa ngoài thầu", it.name, 0, it.code || "");
+  };
+
+  window.p4DeleteCloudLog = async (logId) => {
+    const l = (p4State.logs || {})[logId];
+    if (!l || !assertCanEdit(l.facility)) return;
+    if (!confirm("Xóa dòng lịch sử này trên đám mây?")) return;
+    await fbRemoveData(`logs/${logId}`);
+  };
+
+  // --- 8. PHÂN CHIA TỪ KHO TỔNG & RÚT NHANH VỀ CƠ SỞ ---
+  window.p4DistributeFromTotal = async (id) => {
+    if (!assertCanEdit("KHO_TONG")) return;
+    const it = (p4State.inTender.KHO_TONG || {})[id];
+    if (!it) return;
+    const endQty = (Number(it.openQty) || 0) + (Number(it.impQty) || 0) - (Number(it.expQty) || 0);
+    const fc = normalizeFacCode(prompt(`Nhập mã cơ sở nhận (TSC, CS1, CS2 hoặc CS3) cho "${it.name}" (Tồn Kho Tổng: ${endQty}):`, "CS1"));
+    if (!["TSC", "CS1", "CS2", "CS3"].includes(fc)) return alert("Mã cơ sở phải là TSC, CS1, CS2 hoặc CS3!");
+    const qty = Number(prompt(`Nhập số lượng xuất chia về ${FAC_NAMES[fc]} (Tối đa ${endQty}):`, "100"));
+    if (!qty || qty <= 0 || qty > endQty) return alert("Số lượng xuất không hợp lệ!");
+
+    await fbUpdateData(`inTender/KHO_TONG/${id}`, { expQty: (Number(it.expQty) || 0) + qty });
+    const pullId = "PULL_" + Date.now();
+    await fbSetData(`pendingPulls/${fc}/${pullId}`, {
+      id: pullId, type: it.type || "Thuốc trong thầu", active: it.active || "", name: it.name || "",
+      strength: it.strength || "", unit: it.unit || "Viên", reg: it.reg || "", lot: it.lot || "",
+      exp: it.exp || "", price: Number(it.price) || 0, qty
+    });
+    await pushCloudLog("KHO_TONG", "Trong thầu", `Phân chia về ${fc}`, it.name, qty, `Lô: ${it.lot || ""}`);
+    if (typeof showToast === "function") showToast(`Đã phân chia ${qty} ${it.unit} ${it.name} về ${FAC_NAMES[fc]}!`);
+  };
+
+  window.p4PullSingleItem = async (pullId) => {
+    if (!assertCanEdit(activeFac)) return;
+    const p = (p4State.pendingPulls[activeFac] || {})[pullId];
+    if (!p) return;
+    const existing = Object.values(p4State.inTender[activeFac] || {}).find(
+      x => (x.name || "").toLowerCase() === (p.name || "").toLowerCase() && (x.lot || "") === (p.lot || "")
+    );
+    if (existing) {
+      await fbUpdateData(`inTender/${activeFac}/${existing.id}`, { impQty: (Number(existing.impQty) || 0) + Number(p.qty) });
+    } else {
+      const newId = "IN_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      await fbSetData(`inTender/${activeFac}/${newId}`, {
+        id: newId, type: p.type, active: p.active, name: p.name, strength: p.strength,
+        unit: p.unit, reg: p.reg, lot: p.lot, exp: p.exp, price: p.price,
+        openQty: 0, impQty: Number(p.qty), expQty: 0, minStock: 20, note: "Rút từ Kho Dược Tổng"
+      });
+    }
+    await fbRemoveData(`pendingPulls/${activeFac}/${pullId}`);
+    await pushCloudLog(activeFac, "Trong thầu", "Rút nhanh từ Kho Tổng", p.name, p.qty, `Lô: ${p.lot || ""}`);
+  };
+
+  window.p4QuickPullFromTotalByName = async (facItemId) => {
+    if (!assertCanEdit(activeFac)) return;
+    const it = (p4State.inTender[activeFac] || {})[facItemId];
+    if (!it) return;
+    const totalMatches = Object.values(p4State.inTender.KHO_TONG || {}).filter(t => (t.name || "").toLowerCase() === (it.name || "").toLowerCase());
+    if (totalMatches.length === 0) return alert(`Kho Dược Tổng hiện chưa có "${it.name}".`);
+    const tItem = totalMatches[0];
+    const avail = (Number(tItem.openQty) || 0) + (Number(tItem.impQty) || 0) - (Number(tItem.expQty) || 0);
+    if (avail <= 0) return alert(`Kho Dược Tổng đã hết tồn "${it.name}".`);
+    const qty = Number(prompt(`Kho Dược Tổng còn ${avail} ${tItem.unit} "${tItem.name}". Nhập số lượng rút về ${FAC_NAMES[activeFac]}:`, "50"));
+    if (!qty || qty <= 0 || qty > avail) return alert("Số lượng rút không hợp lệ!");
+    await fbUpdateData(`inTender/KHO_TONG/${tItem.id}`, { expQty: (Number(tItem.expQty) || 0) + qty });
+    await fbUpdateData(`inTender/${activeFac}/${facItemId}`, { impQty: (Number(it.impQty) || 0) + qty });
+    await pushCloudLog(activeFac, "Trong thầu", "Rút nhanh từ Kho Tổng", it.name, qty, `Lô: ${tItem.lot || ""}`);
+  };
+
+  document.getElementById("btn-p4-pull-all").addEventListener("click", async () => {
+    if (!assertCanEdit(activeFac)) return;
+    const list = Object.values(p4State.pendingPulls[activeFac] || {});
+    for (const p of list) await window.p4PullSingleItem(p.id);
+    if (typeof showToast === "function") showToast(`Đã rút toàn bộ ${list.length} mặt hàng từ Kho Tổng!`);
+  });
+
+  // --- 9. UP & TẢI FILE EXCEL TRONG THẦU (XNT) VÀ NGOÀI THẦU (ĐÚNG 11 CỘT CÓ CÔNG THỨC) ---
+  function formatExcelDate(val) {
+    if (!val) return "";
+    if (typeof val === "number") {
+      const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+      return d.toISOString().slice(0, 10);
+    }
+    return String(val).trim();
+  }
+
+  // Nút Up Excel Trong Thầu
+  document.getElementById("btn-p4-up-in").addEventListener("click", () => {
+    if (!assertCanEdit(activeFac)) return;
+    document.getElementById("p4-up-in-file").click();
+  });
+
+  document.getElementById("p4-up-in-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file || !assertCanEdit(activeFac)) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      let count = 0;
+      for (let r = 8; r < rows.length; r++) {
+        const row = rows[r];
+        const name = String(row[2] || "").trim();
+        if (!name || name.toLowerCase().includes("tổng cộng") || name.toLowerCase().includes("người lập") || name.toLowerCase() === "tên thuốc") continue;
+        const id = "IN_" + Date.now() + "_" + r;
+        await fbSetData(`inTender/${activeFac}/${id}`, {
+          id, type: "Thuốc trong thầu",
+          active: String(row[1] || "").trim(),
+          name,
+          strength: String(row[3] || "").trim(),
+          unit: String(row[4] || "Viên").trim(),
+          reg: String(row[5] || "").trim(),
+          lot: String(row[6] || "").trim(),
+          exp: formatExcelDate(row[7]),
+          price: Number(row[8]) || 0,
+          openQty: Number(row[9]) || 0,
+          impQty: Number(row[11]) || 0,
+          expQty: Number(row[13]) || 0,
+          minStock: 20,
+          note: String(row[17] || "").trim()
+        });
+        count++;
+      }
+      await pushCloudLog(activeFac, "Trong thầu", "Up Excel Trong Thầu", `${count} mặt hàng`, count, file.name);
+      alert(`Đã nạp thành công ${count} mặt hàng Trong thầu vào ${FAC_NAMES[activeFac]}!`);
+    } catch (err) {
+      alert("Lỗi đọc file Excel Trong thầu: " + err.message);
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  // Nút Tải Mẫu Excel Trong Thầu (Có công thức Excel)
+  document.getElementById("btn-p4-down-in").addEventListener("click", () => {
+    const wb = XLSX.utils.book_new();
+    const periodLabel = document.getElementById("p4-period-type").selectedOptions[0].text;
+    const rangeLabel = document.getElementById("p4-date-range").value || "";
+    const items = Object.values(p4State.inTender[activeFac] || {});
+    const aoa = [
+      ["TRUNG TÂM CÔNG TÁC XÃ HỘI THÀNH PHỐ CẦN THƠ", "", "", "", "", "", "", "", "", "", "", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM"],
+      ["PHÒNG Y TẾ - PHỤC HỒI CHỨC NĂNG", "", "", "", "", "", "", "", "", "", "", "Độc lập - Tự do - Hạnh phúc"],
+      [`BÁO CÁO XUẤT NHẬP TỒN - ${FAC_NAMES[activeFac].toUpperCase()} (${periodLabel})`],
+      [rangeLabel],
+      [],
+      ["Số TT", "Hoạt chất", "Tên thuốc", "Hàm lượng", "Đơn vị tính", "Số đăng ký", "Lô sản xuất", "Hạn sử dụng", "Đơn giá", "Tồn đầu kì", "", "Nhập", "", "Xuất", "", "Tồn cuối kì", "", "Ghi chú"],
+      ["", "", "", "", "", "", "", "", "", "Số lượng", "Thành tiền", "Số lượng", "Thành tiền", "Số lượng", "Thành tiền", "Số lượng", "Thành tiền", ""]
+    ];
+    items.forEach((it, idx) => {
+      const rNum = idx + 8;
+      aoa.push([
+        idx + 1, it.active || "", it.name || "", it.strength || "", it.unit || "Viên",
+        it.reg || "", it.lot || "", it.exp || "", Number(it.price) || 0,
+        Number(it.openQty) || 0, { f: `I${rNum}*J${rNum}` },
+        Number(it.impQty) || 0, { f: `I${rNum}*L${rNum}` },
+        Number(it.expQty) || 0, { f: `I${rNum}*N${rNum}` },
+        { f: `(J${rNum}+L${rNum})-N${rNum}` }, { f: `I${rNum}*P${rNum}` },
+        it.note || ""
+      ]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, "BC XUẤT NHẬP TỒN");
+    XLSX.writeFile(wb, `KTT_XNT_${activeFac}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  });
+
+  // Nút Up Excel Ngoài Thầu (Đúng 11 cột Danh_Muc_Nhap_Kho như file Nhap_Kho_Chung4cs_Ngoai_Thau_T11_2026.xlsx)
+  document.getElementById("btn-p4-up-out").addEventListener("click", () => {
+    if (!assertCanEdit(activeFac)) return;
+    document.getElementById("p4-up-out-file").click();
+  });
+
+  document.getElementById("p4-up-out-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file || !assertCanEdit(activeFac)) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets["Danh_Muc_Nhap_Kho"] || wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      let count = 0;
+
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const name = String(row[4] || "").trim();
+        if (!name || name.toLowerCase() === "ten_thuoc_ttb") continue;
+
+        const rowFacRaw = normalizeFacCode(row[0]);
+        const targetFac = (isLeaderOrTotalPharm() && ["TSC", "CS1", "CS2", "CS3", "KHO_TONG"].includes(rowFacRaw))
+          ? rowFacRaw
+          : activeFac;
+
+        const id = "OUT_" + Date.now() + "_" + r;
+        await fbSetData(`outTender/${targetFac}/${id}`, {
+          id,
+          facCode: targetFac,
+          source: String(row[1] || "NGOAI_THAU").trim(),
+          type: String(row[2] || "Thuốc").trim(),
+          code: String(row[3] || `TH-NT-${String(r).padStart(3, "0")}`).trim(),
+          name,
+          unit: String(row[5] || "Viên").trim(),
+          qty: Number(row[6]) || 0,
+          price: Number(row[7]) || 0,
+          lot: String(row[8] || `LO-${targetFac}`).trim(),
+          exp: formatExcelDate(row[9]),
+          minStock: Number(row[10]) || 0
+        });
+        count++;
+      }
+      await pushCloudLog(activeFac, "Ngoài thầu", "Up Excel Ngoài Thầu (11 cột)", `${count} mặt hàng`, count, file.name);
+      alert(`Đã nạp thành công ${count} mặt hàng Ngoài thầu từ file "${file.name}"!`);
+    } catch (err) {
+      alert("Lỗi đọc file Excel Ngoài thầu: " + err.message);
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  // Nút Tải Mẫu Excel Ngoài Thầu (Đúng 11 cột + Sheet Danh_Muc_Nhap_Kho + Hàm SUM Excel)
+  document.getElementById("btn-p4-down-out").addEventListener("click", () => {
+    const wb = XLSX.utils.book_new();
+    const items = Object.values(p4State.outTender[activeFac] || {});
+    const aoa = [
+      ["Ma_Kho", "Nguon_Thau", "Phan_Loai", "Ma_Hang", "Ten_Thuoc_TTB", "Don_Vi_Tinh", "So_Luong", "Don_Gia", "So_Lo", "Han_Dung", "Ton_Toi_Thieu"]
+    ];
+    if (items.length === 0) {
+      aoa.push([activeFac, "NGOAI_THAU", "Thuốc", "TH-NT-001", "Alphachymotrysin (ChymoDK)", "Viên", 120, 0, `LO-${activeFac}-T11`, "2028-03-11", 10]);
+      aoa.push([activeFac, "NGOAI_THAU", "Trang thiết bị", "TTB-NT-001", "Bơm tiêm 5cc", "Cái", 100, 0, `LO-${activeFac}-T11`, "2030-04-01", 20]);
+    } else {
+      items.forEach((it, idx) => {
+        aoa.push([
+          it.facCode || activeFac,
+          it.source || "NGOAI_THAU",
+          it.type || "Thuốc",
+          it.code || `TH-NT-${String(idx + 1).padStart(3, "0")}`,
+          it.name || "",
+          it.unit || "Viên",
+          Number(it.qty) || 0,
+          Number(it.price) || 0,
+          it.lot || `LO-${activeFac}`,
+          it.exp || "",
+          Number(it.minStock) || 0
+        ]);
+      });
+      const lastDataRow = items.length + 1;
+      aoa.push(["", "", "", "", "TỔNG CỘNG (HÀM EXCEL)", "", { f: `SUM(G2:G${lastDataRow})` }, { f: `SUMPRODUCT(G2:G${lastDataRow},H2:H${lastDataRow})` }, "", "", ""]);
+    }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, "Danh_Muc_Nhap_Kho");
+    XLSX.writeFile(wb, `Nhap_Kho_${activeFac}_Ngoai_Thau_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  });
+
+  // --- 10. IN BÁO CÁO ĐỊNH KỲ & HOÀN KHO TỰ ĐỘNG ---
+  document.getElementById("btn-p4-print-report").addEventListener("click", () => {
+    const printArea = document.getElementById("p4-print-area");
+    const periodText = document.getElementById("p4-period-type").selectedOptions[0].text;
+    const rangeText = document.getElementById("p4-date-range").value || "";
+    const sig1 = document.getElementById("p4-sig-creator").value;
+    const sig2 = document.getElementById("p4-sig-head").value;
+    const sig3 = document.getElementById("p4-sig-accountant").value;
+    const sig4 = document.getElementById("p4-sig-director").value;
+    const tableHtml = activeMode === "OUT_TENDER"
+      ? document.querySelector("#p4-panel-out-tender table").outerHTML
+      : document.querySelector("#p4-panel-in-tender table").outerHTML;
+
+    printArea.style.display = "block";
+    printArea.innerHTML = `
+      <div style="font-family:'Times New Roman',serif; color:#000; font-size:13px;">
+        <div style="display:flex; justify-content:space-between; text-align:center; margin-bottom:10px;">
+          <div><strong>TRUNG TÂM CÔNG TÁC XÃ HỘI TP. CẦN THƠ</strong><br/><strong>PHÒNG Y TẾ - PHỤC HỒI CHỨC NĂNG</strong><br/>(${FAC_NAMES[activeFac]})</div>
+          <div><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br/><strong>Độc lập - Tự do - Hạnh phúc</strong></div>
+        </div>
+        <div style="text-align:center; margin:12px 0;">
+          <h2 style="margin:0; font-size:17px;">BÁO CÁO ${activeMode === "OUT_TENDER" ? "THUỐC & TRANG THIẾT BỊ NGOÀI THẦU" : "XUẤT NHẬP TỒN TRONG THẦU"} (${periodText.toUpperCase()})</h2>
+          <div><em>${rangeText}</em></div>
+        </div>
+        ${tableHtml}
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); text-align:center; margin-top:24px; font-weight:bold;">
+          <div>NGƯỜI LẬP BÁO CÁO<br/><br/><br/><br/>${sig1}</div>
+          <div>TRƯỞNG PHÒNG YT-PHCN<br/><br/><br/><br/>${sig2}</div>
+          <div>KẾ TOÁN<br/><br/><br/><br/>${sig3}</div>
+          <div>GIÁM ĐỐC<br/><br/><br/><br/>${sig4}</div>
+        </div>
+      </div>
+    `;
+    window.print();
+    printArea.style.display = "none";
+  });
+
+  window.autoReturnDrugsToFacilityWarehouse = async (facilityRaw, itemsList, reasonType, patientInfo) => {
+    const fc = normalizeFacCode(facilityRaw);
+    if (!["TSC", "CS1", "CS2", "CS3"].includes(fc) || !Array.isArray(itemsList) || itemsList.length === 0) return;
+    const actionLabel = reasonType === "HOSPITAL" ? "Hoàn kho BN đi viện" : "Hoàn kho hủy y lệnh";
+    for (const pres of itemsList) {
+      const dName = (pres.name || pres.drugName || "").trim();
+      const retQty = Number(pres.qty || pres.quantity || 0);
+      if (!dName || retQty <= 0) continue;
+
+      const inMatch = Object.values(p4State.inTender[fc] || {}).find(x => (x.name || "").toLowerCase() === dName.toLowerCase());
+      if (inMatch) {
+        await fbUpdateData(`inTender/${fc}/${inMatch.id}`, { expQty: Math.max(0, (Number(inMatch.expQty) || 0) - retQty) });
+        await pushCloudLog(fc, "Trong thầu", actionLabel, dName, retQty, `Tự động trả kho • ${patientInfo || ""}`);
+        continue;
+      }
+      const outMatch = Object.values(p4State.outTender[fc] || {}).find(x => (x.name || "").toLowerCase() === dName.toLowerCase());
+      if (outMatch) {
+        await fbUpdateData(`outTender/${fc}/${outMatch.id}`, { qty: (Number(outMatch.qty) || 0) + retQty });
+        await pushCloudLog(fc, "Ngoài thầu", actionLabel, dName, retQty, `Tự động trả kho • ${patientInfo || ""}`);
+      }
+    }
+  };
+
+  function updateAutoDateRange() {
+    const type = document.getElementById("p4-period-type").value;
+    const now = new Date();
+    const fmt = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    let start = new Date(now);
+    if (type === "WEEK") start.setDate(now.getDate() - 7);
+    else if (type === "MONTH") start = new Date(now.getFullYear(), now.getMonth(), 1);
+    else if (type === "QUARTER") start = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+    else if (type === "HALF_YEAR") start = new Date(now.getFullYear(), now.getMonth() < 6 ? 0 : 6, 1);
+    else if (type === "YEAR") start = new Date(now.getFullYear(), 0, 1);
+    document.getElementById("p4-date-range").value = `(từ ${fmt(start)} đến ${fmt(now)})`;
+  }
+  document.getElementById("p4-period-type").addEventListener("change", updateAutoDateRange);
+  updateAutoDateRange();
+
+  document.getElementById("btn-p4-save-meta").addEventListener("click", async () => {
+    if (!assertCanEdit(activeFac)) return;
+    await fbSetData(`meta/${activeFac}`, {
+      periodType: document.getElementById("p4-period-type").value,
+      dateRange: document.getElementById("p4-date-range").value,
+      sig1: document.getElementById("p4-sig-creator").value,
+      sig2: document.getElementById("p4-sig-head").value,
+      sig3: document.getElementById("p4-sig-accountant").value,
+      sig4: document.getElementById("p4-sig-director").value
+    });
+    if (typeof showToast === "function") showToast("Đã lưu thông tin kỳ báo cáo & chữ ký!");
+  });
+
+  document.querySelectorAll(".p4-fac-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".p4-fac-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFac = btn.dataset.fac;
+      refreshAllP4Views();
+    });
+  });
+
+  document.querySelectorAll(".p4-mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".p4-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeMode = btn.dataset.mode;
+      document.getElementById("p4-panel-in-tender").style.display = activeMode === "IN_TENDER" ? "block" : "none";
+      document.getElementById("p4-panel-out-tender").style.display = activeMode === "OUT_TENDER" ? "block" : "none";
+      document.getElementById("p4-panel-cloud-logs").style.display = activeMode === "CLOUD_LOGS" ? "block" : "none";
+      refreshAllP4Views();
+    });
+  });
+
+  document.getElementById("p4-in-search").addEventListener("input", renderInTenderTable);
+  document.getElementById("p4-in-filter").addEventListener("change", renderInTenderTable);
+  document.getElementById("p4-out-search").addEventListener("input", renderOutTenderTable);
+  document.getElementById("p4-out-filter").addEventListener("change", renderOutTenderTable);
+  document.getElementById("p4-log-search").addEventListener("input", renderCloudLogsTable);
+
+  function refreshAllP4Views() {
+    renderPermissionAndPullBanner();
+    renderInTenderTable();
+    renderOutTenderTable();
+    renderCloudLogsTable();
+  }
+
+  fbListenRoot((data) => {
+    p4State.inTender = Object.assign({ KHO_TONG: {}, TSC: {}, CS1: {}, CS2: {}, CS3: {} }, data.inTender || {});
+    p4State.outTender = Object.assign({ KHO_TONG: {}, TSC: {}, CS1: {}, CS2: {}, CS3: {} }, data.outTender || {});
+    p4State.pendingPulls = Object.assign({ TSC: {}, CS1: {}, CS2: {}, CS3: {} }, data.pendingPulls || {});
+    p4State.logs = data.logs || {};
+    p4State.meta = data.meta || {};
+    refreshAllP4Views();
+  });
+
+  // Tự động nhận diện ngay khi cán bộ đăng nhập hoặc bấm sang Tab Dược
+  setInterval(() => {
+    const u = getActiveUser();
+    if (u && !window.__p4UserSynced) {
+      window.__p4UserSynced = true;
+      const uFac = normalizeFacCode(u.workingFacility || u.facility);
+      if (!isLeaderOrTotalPharm() && ["TSC", "CS1", "CS2", "CS3"].includes(uFac)) {
+        activeFac = uFac;
+        document.querySelectorAll(".p4-fac-btn").forEach(b => b.classList.toggle("active", b.dataset.fac === activeFac));
+      }
+      refreshAllP4Views();
+    }
+  }, 800);
+})();})();
+</script>
 </body>
 </html>
+
