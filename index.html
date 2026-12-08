@@ -2,7 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Y Tế TTCTXH" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0284c7" />
   <title>Hệ Thống Quản Lý Y Tế, PHCN & YTCC - TTCTXH TP. Cần Thơ (Online Realtime)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -147,6 +152,7 @@
     /* ================= MÀN HÌNH ĐĂNG NHẬP ĐỘNG, TƯƠI SÁNG & ĐIỆN TIM ================= */
     #login-screen {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,7 +161,9 @@
       animation: gradientShift 12s ease infinite;
       padding: 20px;
       position: relative;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     @keyframes gradientShift {
       0% { background-position: 0% 50%; }
@@ -659,7 +667,7 @@
 .input-wrap {
   position: relative; display: flex; align-items: center;
 }
-.input-wrap i {
+.input-wrap > i {
   position: absolute; left: 13px; color: #0284c7; font-size: 14px; pointer-events: none;
 }
 .input-wrap input,
@@ -669,25 +677,70 @@
   font-size: 13.5px; font-weight: 600; color: #0f172a;
   background: #f8fafc; outline: none; transition: 0.2s;
 }
+.input-wrap input.has-toggle {
+  padding-right: 44px;
+}
+.btn-toggle-pass {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  z-index: 2;
+  padding: 0;
+}
+.btn-toggle-pass:hover {
+  background: #e2e8f0;
+  color: #0284c7;
+}
+.btn-toggle-pass i {
+  position: static;
+  left: auto;
+  font-size: 15px;
+  color: inherit;
+  pointer-events: none;
+}
 .input-wrap input:focus,
 .input-wrap select:focus {
   border-color: #0284c7; background: #fff; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
 }
 
-#login-form button,
+#btn-do-login,
+#login-form button[type="submit"],
 .btn-login,
 .btn-primary-login {
-  width: 100%; height: 44px; margin-top: 2px;
+  width: 100%; height: 46px; margin-top: 2px;
   background: linear-gradient(90deg, #0284c7 0%, #0d9488 100%);
   color: #fff; border: none; border-radius: 12px;
   font-size: 13.5px; font-weight: 800; letter-spacing: 0.3px;
   cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
   box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25); transition: 0.2s;
 }
-#login-form button:hover,
+#btn-do-login:hover:not(:disabled),
+#login-form button[type="submit"]:hover:not(:disabled),
 .btn-login:hover,
 .btn-primary-login:hover {
   transform: translateY(-1px); box-shadow: 0 9px 20px rgba(2, 132, 199, 0.35);
+}
+.login-env-warning {
+  display: none;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 12px;
 }
 
 /* Khung chọn nhanh tên cán bộ */
@@ -755,6 +808,275 @@
         border: 1px solid #334155 !important;
         padding: 5px 6px !important;
         font-size: 11px !important;
+      }
+    }
+
+    /* ================= SENIOR MOBILE & IPHONE 11 OPTIMIZATION ================= */
+    * { -webkit-tap-highlight-color: transparent; }
+    button, .nav-item, .mobile-nav-pill, .staff-chip, .tech-chip, .btn-dot, .ios-dock-btn, .ios-drawer-item {
+      touch-action: manipulation;
+    }
+    .mob-row-hidden { display: none !important; }
+    .mob-load-more-wrap {
+      display: none;
+      justify-content: center;
+      padding: 10px;
+      background: #f8fafc;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    #ios-bottom-dock,
+    #ios-drawer-backdrop {
+      display: none;
+    }
+    #ios-drawer-backdrop.open {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.52);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    #ios-drawer-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22);
+      -webkit-overflow-scrolling: touch;
+    }
+    .ios-drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ios-drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ios-drawer-item i { color: #0284c7; font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+    .ios-drawer-item.active {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .ios-drawer-item.active i { color: #ffffff; }
+
+    .ytcc-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ytcc-kpi-box {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .ytcc-kpi-box strong {
+      display: block;
+      font-size: 20px;
+      color: #0369a1;
+      line-height: 1.2;
+    }
+    .ytcc-kpi-box span {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1024px) {
+      .bg-orb { display: none !important; }
+      .login-container, .modal-backdrop, .logo-hero {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .login-container { background: #ffffff; border-radius: 18px; animation: none; }
+      .form-row-2, .form-row-3, .form-row-4, .form-row-5, .form-row-6, .quick-list { grid-template-columns: 1fr !important; }
+      .form-group label { white-space: normal; }
+      .staff-chip { width: 100%; min-height: 48px; }
+      .quick-list { max-height: 250px; -webkit-overflow-scrolling: touch; }
+      .input-wrap input, .input-wrap select { min-height: 46px; height: auto; padding-top: 9px; padding-bottom: 9px; }
+
+      #login-screen {
+        padding: max(10px, env(safe-area-inset-top)) 10px max(22px, env(safe-area-inset-bottom));
+        align-items: flex-start;
+      }
+      .login-right { order: -1; padding: 18px 14px; }
+      .login-left { padding: 16px 14px; }
+      .login-left h1 { font-size: 17px; margin: 10px 0 4px; }
+      .ecg-monitor-box { display: none; }
+      .facility-pills { grid-template-columns: 1fr 1fr; gap: 6px; }
+
+      .topbar {
+        padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+        gap: 8px;
+      }
+      .brand-logo-wrap { width: 38px; height: 38px; }
+      .brand-text h3 { font-size: 13px; line-height: 1.25; }
+      .brand-text span { font-size: 11px; }
+      .live-pill { display: none; }
+      .user-badge { padding: 4px 9px; flex: 1; min-width: 150px; }
+
+      .mobile-nav-bar {
+        position: sticky;
+        top: 0;
+        z-index: 29;
+        padding: 8px 10px;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+      }
+      .mobile-nav-pill {
+        min-height: 38px;
+        padding: 8px 13px;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+      }
+
+      .main-content {
+        padding: 10px 10px calc(84px + env(safe-area-inset-bottom)) 10px;
+      }
+      .card { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
+      .card-header h2 { font-size: 14.5px; }
+
+      #rx-stock-inputs,
+      #rx-external-inputs {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+      #shift-handover-cards div[style*="grid-template-columns:1fr 1fr"],
+      #emr-modal-body div[style*="grid-template-columns:1fr 1fr"],
+      .ytcc-kpi-strip {
+        grid-template-columns: 1fr !important;
+      }
+      #search-exam-history, #search-nc-history, #search-rehab-history,
+      #search-ytcc, #search-staff, #hr-search-input,
+      #ktt-search-input, #p4-in-search, #p4-out-search, #p4-log-search {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      div[style*="overflow-x:auto"],
+      .p4-xnt-wrap {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+      }
+
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-card, .emr-modal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92dvh !important;
+        border-radius: 18px 18px 0 0 !important;
+        padding: 16px 14px calc(18px + env(safe-area-inset-bottom)) !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #ios-bottom-dock {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.98);
+        border-top: 1.5px solid #bae6fd;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(2, 132, 199, 0.12);
+      }
+      .ios-dock-btn {
+        background: transparent;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 5px 2px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #475569;
+        cursor: pointer;
+        border-radius: 10px;
+      }
+      .ios-dock-btn i { font-size: 16px; color: #0284c7; }
+      .ios-dock-btn.active {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      #toast-container {
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+      }
+      .mob-load-more-wrap { display: flex; }
+    }
+
+    @media (max-width: 768px) {
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+      .btn-dot { width: 30px; height: 30px; font-size: 11px; }
+
+      #view-exam .grid-exam > .card:first-child table thead { display: none; }
+      #patient-table-body tr {
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      }
+      #patient-table-body td {
+        border: none !important;
+        padding: 2px 0 !important;
+        white-space: normal !important;
+      }
+      #patient-table-body td:last-child {
+        margin-top: 6px;
+        padding-top: 8px !important;
+        border-top: 1px dashed #e2e8f0 !important;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -1069,12 +1391,13 @@
         <h2>Đăng nhập Hệ thống</h2>
         <p class="sub">Bấm chọn tên cán bộ bên dưới để điền Tên đăng nhập, sau đó <strong>tự nhập Mật khẩu cá nhân</strong></p>
 
+        <div id="login-env-warning" class="login-env-warning"></div>
         <div id="login-error-box" class="login-error-box"></div>
 
-        <div id="login-form">
+        <form id="login-form" novalidate>
           <div class="form-row-2">
             <div class="form-group">
-              <label>Cơ sở làm việc ca này</label>
+              <label for="login-facility">Cơ sở làm việc ca này</label>
               <div class="input-wrap">
                 <i class="fa-solid fa-location-dot"></i>
                 <select id="login-facility">
@@ -1087,26 +1410,29 @@
             </div>
 
             <div class="form-group">
-              <label>Tên đăng nhập</label>
+              <label for="login-username">Tên đăng nhập</label>
               <div class="input-wrap">
                 <i class="fa-solid fa-user-doctor"></i>
-                <input type="text" id="login-username" placeholder="Chọn tên bên dưới hoặc gõ..." autocomplete="off" />
+                <input type="text" id="login-username" placeholder="Chọn tên bên dưới hoặc gõ..." autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" />
               </div>
             </div>
           </div>
 
           <div class="form-group">
-            <label>Mật khẩu cá nhân (Tự nhập để bảo mật tài khoản)</label>
+            <label for="login-password">Mật khẩu cá nhân (Tự nhập để bảo mật tài khoản)</label>
             <div class="input-wrap">
               <i class="fa-solid fa-lock"></i>
-              <input type="password" id="login-password" placeholder="Nhập mật khẩu cá nhân của bạn..." autocomplete="off" />
+              <input type="password" id="login-password" class="has-toggle" placeholder="Nhập mật khẩu cá nhân của bạn..." autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+              <button type="button" id="btn-toggle-login-pass" class="btn-toggle-pass" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện / Ẩn mật khẩu">
+                <i class="fa-solid fa-eye"></i>
+              </button>
             </div>
           </div>
 
-          <button type="button" id="btn-do-login" class="btn-primary">
+          <button type="submit" id="btn-do-login" class="btn-primary">
             <i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP VÀO HỆ THỐNG ONLINE
           </button>
-        </div>
+        </form>
 
         <div class="quick-staff-section">
           <div class="quick-header">
@@ -1119,7 +1445,7 @@
               <button type="button" class="fac-tab" data-fac="Cơ sở 3">CS3</button>
             </div>
           </div>
-          <input type="text" id="quick-search-input" class="quick-search" placeholder="Gõ tên để tìm nhanh cán bộ (VD: Hiền, Linh, Loan, Bằng, Huy...)" />
+          <input type="text" id="quick-search-input" class="quick-search" placeholder="Gõ tên để tìm nhanh cán bộ (VD: Hiền, Linh, Loan, Bằng, Huy...)" autocapitalize="none" autocorrect="off" spellcheck="false" />
           <div class="quick-list" id="quick-staff-list"></div>
         </div>
       </div>
@@ -1796,6 +2122,8 @@
             <button type="button" class="sub-tab" data-ytab="VACCINE"><i class="fa-solid fa-syringe"></i> 3. Tiêm chủng Trẻ em & Vắc xin</button>
             <button type="button" class="sub-tab" data-ytab="SPRAY"><i class="fa-solid fa-spray-can-sparkles"></i> 4. Phun thuốc muỗi & Khử khuẩn</button>
             <button type="button" class="sub-tab" data-ytab="DISEASE"><i class="fa-solid fa-virus-covid"></i> 5. Ca bệnh truyền nhiễm & Tẩy giun/TT</button>
+            <button type="button" class="sub-tab" data-ytab="PICKUP"><i class="fa-solid fa-truck-medical"></i> 6. Y lệnh Rước viện</button>
+            <button type="button" class="sub-tab" data-ytab="VISIT_COUNT"><i class="fa-solid fa-people-group"></i> 7. Trực thăm &amp; Lượt ra thăm nuôi</button>
           </div>
 
           <div id="ytcc-panel-LIVING" class="card" style="border:1.5px solid #bae6fd;">
@@ -2117,6 +2445,178 @@
             </form>
           </div>
 
+          <div id="ytcc-panel-PICKUP" class="card" style="display:none; border:1.5px solid #34d399; background:linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-truck-medical" style="color:#059669;"></i> Y Lệnh Rước Viện &amp; Tiếp Nhận Đối Tượng Xuất Viện Về Cơ Sở (<span class="cur-fac-text"></span>)</h2>
+            </div>
+
+            <div id="yp-away-alert-list" style="background:#fff; border:1px solid #a7f3d0; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#065f46; margin-bottom:12px;">
+              Đang kiểm tra danh sách đối tượng đang chuyển viện...
+            </div>
+
+            <form id="ytcc-pickup-form">
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label>Chọn đối tượng rước viện tại <span class="cur-fac-text"></span> *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <select id="yp-patient-select" required>
+                      <option value="">-- Chọn đối tượng rước viện --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Bệnh viện tuyến trên rước về *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-hospital"></i>
+                    <input type="text" id="yp-hospital" placeholder="VD: BV Đa khoa TP. Cần Thơ, BV Nhi đồng..." required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Thời gian rước / Tiếp nhận *</label>
+                  <div class="input-wrap">
+                    <i class="fa-regular fa-clock"></i>
+                    <input type="text" id="yp-pickup-time" placeholder="VD: 14:30 08/12/2026" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label>Bác sĩ / Lãnh đạo ra y lệnh rước viện *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <input type="text" id="yp-order-doctor" placeholder="VD: BS Nguyễn Tuấn Hiền / BS trực..." required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Cán bộ y tế / Lái xe đi rước *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-ambulance"></i>
+                    <input type="text" id="yp-escort" placeholder="Họ tên cán bộ đi rước & lái xe..." required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Trạng thái thực hiện y lệnh rước viện *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <select id="yp-status">
+                      <option value="Đã rước về an toàn — Mở khóa hồ sơ &amp; Tiếp nhận tại cơ sở">Đã rước về an toàn — Mở khóa hồ sơ &amp; Tiếp nhận</option>
+                      <option value="Đang trên đường đi rước viện">Đang trên đường đi rước viện</option>
+                      <option value="Đã có Y lệnh rước viện — Đang chờ xe / Giấy ra viện">Đã có Y lệnh — Đang chờ xe / Giấy ra viện</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Tích chọn nhanh nội dung bàn giao y tế khi rước viện:</label>
+                <div class="chip-select-group" data-target="yp-details">
+                  <span class="tech-chip" data-text="Đã nhận đủ Giấy ra viện, tóm tắt bệnh án &amp; đơn thuốc điều trị tiếp của Bệnh viện.">+ Đủ giấy ra viện &amp; đơn thuốc BV</span>
+                  <span class="tech-chip" data-text="Khám sàng lọc tiếp nhận khi về cơ sở: tỉnh táo, sinh hiệu ổn định.">+ Sinh hiệu ổn định lúc tiếp nhận</span>
+                  <span class="tech-chip" data-text="Đã bàn giao thuốc bệnh viện mang về cho Điều dưỡng tua trực cấp phát theo cữ.">+ Bàn giao thuốc BV cho Điều dưỡng</span>
+                  <span class="tech-chip" data-text="Bố trí phòng theo dõi riêng, vệ sinh khử khuẩn đồ dùng cá nhân phòng lây nhiễm chéo.">+ Theo dõi &amp; khử khuẩn tiếp nhận</span>
+                </div>
+                <textarea id="yp-details" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13px; min-height:68px;" placeholder="Ghi rõ chẩn đoán ra viện, tình trạng sức khỏe lúc rước về, thuốc mang về và y lệnh chăm sóc tiếp..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary" style="max-width:390px; background:linear-gradient(135deg, #059669, #0284c7);">
+                <i class="fa-solid fa-house-medical-circle-check"></i> Lưu Y Lệnh Rước Viện &amp; Cập Nhật Hồ Sơ
+              </button>
+            </form>
+          </div>
+
+          <div id="ytcc-panel-VISIT_COUNT" class="card" style="display:none; border:1.5px solid #38bdf8; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-people-group" style="color:#0284c7;"></i> Trực Thăm Nuôi &amp; Theo Dõi Số Lượt Đối Tượng Ra Thăm Nuôi (<span class="cur-fac-text"></span>)</h2>
+            </div>
+
+            <div class="ytcc-kpi-strip" id="ytcc-visit-stats-bar">
+              <div class="ytcc-kpi-box">
+                <strong id="yvc-stat-today">0 lượt</strong>
+                <span>Lượt ra thăm nuôi Hôm nay</span>
+              </div>
+              <div class="ytcc-kpi-box">
+                <strong id="yvc-stat-week">0 lượt</strong>
+                <span>Tổng lượt 7 ngày gần nhất</span>
+              </div>
+              <div class="ytcc-kpi-box">
+                <strong id="yvc-stat-month">0 lượt</strong>
+                <span>Tổng lượt Tháng này</span>
+              </div>
+            </div>
+
+            <form id="ytcc-visit-count-form">
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label>Ca trực thăm nuôi *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-clock"></i>
+                    <select id="yvc-shift">
+                      <option value="Ca Sáng (07h00 – 11h00)">Ca Sáng (07h00 – 11h00)</option>
+                      <option value="Ca Chiều (13h00 – 17h00)">Ca Chiều (13h00 – 17h00)</option>
+                      <option value="Cả ngày (Thứ 7 / CN / Lễ)">Cả ngày (Thứ 7 / CN / Lễ)</option>
+                      <option value="Ngoài giờ">Ngoài giờ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Số lượt đối tượng ra thăm nuôi *</label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="btn-sm btn-outline" id="btn-yvc-minus" style="min-width:42px; height:40px; justify-content:center; font-size:15px;">-</button>
+                    <input type="number" id="yvc-turns" min="1" value="1" required style="text-align:center; font-weight:800; color:#0369a1; height:40px;" />
+                    <button type="button" class="btn-sm btn-blue" id="btn-yvc-plus" style="min-width:42px; height:40px; justify-content:center; font-size:15px;">+</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Chọn nhanh đối tượng ra thăm nuôi (Thêm vào DS)</label>
+                  <div style="display:flex; gap:6px;">
+                    <select id="yvc-patient-select" style="flex:1;">
+                      <option value="">-- Chọn đối tượng (tùy chọn) --</option>
+                    </select>
+                    <button type="button" id="btn-yvc-add-pt" class="btn-sm btn-teal" style="white-space:nowrap;">+ Thêm tên</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Danh sách Đối tượng ra thăm nuôi &amp; Thân nhân tiếp xúc *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-users"></i>
+                    <input type="text" id="yvc-targets" placeholder="VD: 03 lượt: Nguyễn Văn A (gặp mẹ), Trần Thị B (gặp anh)..." required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Đánh giá an toàn y tế &amp; quân số sau thăm nuôi *</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    <select id="yvc-result">
+                      <option value="An toàn — ĐT trở về khu ở đủ quân số, sức khỏe ổn">An toàn — ĐT trở về khu ở đủ quân số, sức khỏe ổn</option>
+                      <option value="Có thực phẩm mang vào — Đã kiểm soát ATTP đạt">Có thực phẩm mang vào — Đã kiểm soát ATTP đạt</option>
+                      <option value="Cần theo dõi thêm sức khỏe / tâm lý sau thăm nuôi">Cần theo dõi thêm sức khỏe / tâm lý sau thăm nuôi</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Tích chọn nhanh nội dung theo dõi y tế khi trực thăm nuôi:</label>
+                <div class="chip-select-group" data-target="yvc-details">
+                  <span class="tech-chip" data-text="Đã kiểm tra tình trạng sức khỏe &amp; uống thuốc đúng cữ trước khi đối tượng ra khu thăm nuôi.">+ Đã kiểm tra thuốc/sức khỏe trước thăm</span>
+                  <span class="tech-chip" data-text="Đã nhắc nhở thân nhân không mang thực phẩm mất ATTP, đồ uống có cồn hoặc vật sắc nhọn.">+ Nhắc nhở ATTP &amp; an toàn khu thăm</span>
+                  <span class="tech-chip" data-text="Đối tượng trở về khu ở đúng giờ quy định, đủ quân số, sinh hiệu &amp; tâm lý ổn định.">+ Về khu ở đúng giờ, đủ quân số</span>
+                  <span class="tech-chip" data-text="Đã bàn giao Điều dưỡng / nhân viên trực khu ở tiếp tục theo dõi đối tượng sau thăm nuôi.">+ Bàn giao ĐD khu ở theo dõi tiếp</span>
+                </div>
+                <textarea id="yvc-details" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13px; min-height:64px;" placeholder="Ghi nhận diễn biến y tế, giờ ra - giờ vào và nội dung bàn giao ca trực..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary" style="max-width:390px;">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu Sổ Trực Thăm &amp; Cộng Số Lượt Ra Thăm Nuôi
+              </button>
+            </form>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <h2><i class="fa-solid fa-book"></i> Sổ Nhật Ký Y Tế Công Cộng, ATTP, Vệ Sinh Khu Ở & Tiêm Chủng (<span class="cur-fac-text"></span>)</h2>
@@ -2129,6 +2629,8 @@
                   <option value="Tiêm chủng Trẻ em & VX">3. Tiêm chủng Trẻ em & VX</option>
                   <option value="Phun muỗi & Khử khuẩn">4. Phun muỗi & Khử khuẩn</option>
                   <option value="Dịch bệnh / Tẩy giun / TT">5. Dịch bệnh / Tẩy giun / TT</option>
+                  <option value="Y lệnh rước viện">6. Y lệnh rước viện</option>
+                  <option value="Trực thăm &amp; Lượt ra thăm nuôi">7. Trực thăm &amp; Lượt ra thăm nuôi</option>
                 </select>
                 <input type="text" id="search-ytcc" placeholder="Tìm khu vực, tên trẻ, vắc xin, cán bộ..." style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:12.5px; width:230px;" />
               </div>
@@ -3496,29 +3998,61 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
+    window.__staffCloudSynced = false;
+    window.__firebaseAuthFailed = false;
+
     // Đảm bảo đăng nhập ẩn danh hoàn tất TRƯỚC khi gắn toàn bộ listener Firebase Realtime
+    // (Có fallback timeout & bắt lỗi để không bao giờ treo vĩnh viễn trên iPhone / Android)
     window.__firebaseAuthReady = new Promise((resolve) => {
       let resolved = false;
-      auth.onAuthStateChanged((user) => {
-        if (user && !resolved) {
+      const finish = (user) => {
+        if (!resolved) {
           resolved = true;
-          resolve(user);
+          resolve(user || null);
+        }
+      };
+
+      const isLocalFile = window.location.protocol === "file:" || window.location.protocol === "content:";
+      if (isLocalFile) {
+        const envWarn = document.getElementById("login-env-warning");
+        if (envWarn) {
+          envWarn.style.display = "block";
+          envWarn.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i> <strong>Lưu ý khi mở trên điện thoại:</strong> Bạn đang mở file trực tiếp (<code>${window.location.protocol}</code>). Để đồng bộ dữ liệu Cloud &amp; đăng nhập ổn định trên <strong>iPhone (Safari)</strong> và <strong>Android (Chrome)</strong>, hãy mở qua đường dẫn Web <code>https://...</code> (tránh xem trước trong Zalo/Tệp).`;
+        }
+      }
+
+      const fallbackTimer = setTimeout(() => {
+        if (!resolved) {
+          console.warn("Firebase Auth chờ quá 3.5s, tiếp tục gắn listener dữ liệu.");
+          finish(auth.currentUser || null);
+        }
+      }, 3500);
+
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          clearTimeout(fallbackTimer);
+          finish(user);
         }
       });
+
       if (!auth.currentUser) {
         auth.signInAnonymously()
           .then((cred) => {
             console.log("Đã xác thực ẩn danh Firebase thành công!");
-            if (!resolved && cred && cred.user) {
-              resolved = true;
-              resolve(cred.user);
-            }
+            clearTimeout(fallbackTimer);
+            finish(cred && cred.user ? cred.user : auth.currentUser);
           })
           .catch((err) => {
             console.error("Lỗi đăng nhập ẩn danh:", err);
+            window.__firebaseAuthFailed = true;
+            clearTimeout(fallbackTimer);
             const loginText = document.getElementById("login-cloud-text");
-            if (loginText) loginText.textContent = "Lỗi xác thực Cloud: " + (err.message || "Kiểm tra mạng");
+            if (loginText) loginText.textContent = "Đang dùng chế độ dự phòng (Cloud Auth bị chặn): " + (err.code || err.message || "Kiểm tra mạng");
+            finish(null);
           });
+      } else {
+        clearTimeout(fallbackTimer);
+        finish(auth.currentUser);
       }
     });
 
@@ -3552,6 +4086,7 @@
       { id: "st_09", order: 9, fullName: "Trần Thị Cẩm Nhung Y Sĩ", username: "TTCN94", password: "210194", role: "Điều dưỡng", facility: "Trụ sở chính", note: "", active: true },
       { id: "st_10", order: 10, fullName: "Nguyễn Thái Sơn", username: "NTS", password: "1005", role: "Y sĩ", facility: "Cơ sở 1", note: "", active: true },
       { id: "st_11", order: 11, fullName: "Hồ Thủy Trúc", username: "httruc", password: "123456", role: "Bác sĩ", facility: "Cơ sở 1", note: "", active: true },
+
       { id: "st_12", order: 12, fullName: "Võ Hoàng Hải Đăng", username: "vohoanghaidang", password: "Dang@1991", role: "Y sĩ", facility: "Cơ sở 1", note: "", active: true },
       { id: "st_13", order: 13, fullName: "Huỳnh Thanh Sang", username: "htsang", password: "123456", role: "Y sĩ", facility: "Cơ sở 1", note: "", active: true },
       { id: "st_14", order: 14, fullName: "Nguyễn Hoàng Nam", username: "Hoangnam93", password: "Nam040225*", role: "Y sĩ", facility: "Cơ sở 3", note: "", active: true },
@@ -3922,8 +4457,12 @@ var allowanceNorms = { ...DEFAULT_ALLOWANCE_NORMS };
     // Lắng nghe Firebase Realtime (chỉ gắn sau khi xác thực ẩn danh xong để không bị PERMISSION_DENIED)
     window.whenFirebaseReady(() => {
     db.ref(`${ROOT}/staff`).on("value", (snapshot) => {
+      window.__staffCloudSynced = true;
       if (snapshot.exists()) staffMap = snapshot.val();
       renderQuickStaffList();
+      if (!currentUser && typeof restoreSavedSessionIfAny === "function") {
+        restoreSavedSessionIfAny();
+      }
       renderStaffTable();
       renderDrugReportUI();
       if (typeof renderAdminAttendanceUI === "function") renderAdminAttendanceUI();
@@ -5052,13 +5591,13 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       });
 
       container.innerHTML = filtered.map(st => `
-        <div class="staff-chip" data-id="${st.id}">
+        <button type="button" class="staff-chip" data-id="${st.id}">
           <div class="staff-avatar">${getInitials(st.fullName)}</div>
           <div class="staff-chip-info">
             <strong>${st.fullName}</strong>
             <small>${st.role} • ${st.facility}</small>
           </div>
-        </div>
+        </button>
       `).join("") || `<div style="grid-column:1/-1; font-size:12px; color:#64748b; text-align:center; padding:10px;">Không tìm thấy cán bộ phù hợp.</div>`;
 
       container.querySelectorAll(".staff-chip").forEach(chip => {
@@ -5070,7 +5609,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
           document.getElementById("login-username").value = st.username;
           const passInput = document.getElementById("login-password");
           passInput.value = "";
-          passInput.focus();
+          try { passInput.focus({ preventScroll: true }); } catch (_) { passInput.focus(); }
         });
       });
     }
@@ -5086,40 +5625,23 @@ document.getElementById("view-health-records").style.display = tabName === "heal
 
     document.getElementById("quick-search-input").addEventListener("input", renderQuickStaffList);
 
-    function handleLogin() {
-      hideLoginError();
-      const fac = document.getElementById("login-facility").value;
-      const user = document.getElementById("login-username").value.trim();
-      const pass = document.getElementById("login-password").value.trim();
+    const SESSION_STORAGE_KEY = "ttctxh_active_session_v2";
+    function saveActiveSession(userObj, fac) {
+      try {
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          userId: userObj.id,
+          username: userObj.username,
+          workingFacility: fac
+        }));
+      } catch (_) {}
+    }
+    function clearActiveSession() {
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+    }
 
-      if (!user) {
-        showLoginError("Vui lòng chọn tên cán bộ bên dưới hoặc nhập Tên đăng nhập!");
-        return;
-      }
-      if (!pass) {
-        showLoginError("Vui lòng tự nhập Mật khẩu cá nhân của bạn!");
-        document.getElementById("login-password").focus();
-        return;
-      }
-
-      const found = Object.values(staffMap).find(
-        s => s && (s.username || "").toLowerCase() === user.toLowerCase()
-      );
-
-      if (!found) {
-        showLoginError("Không tìm thấy Tên đăng nhập này trong danh sách cán bộ!");
-        return;
-      }
-      if (found.active === false) {
-        showLoginError("Tài khoản này đã bị Trưởng phòng khóa hoặc ngừng hoạt động!");
-        return;
-      }
-      if (String(found.password) !== pass) {
-        showLoginError("Sai mật khẩu cá nhân! Vui lòng kiểm tra lại (hoặc liên hệ Trưởng phòng để cấp lại mật khẩu).");
-        return;
-      }
-
+    function enterAppWithUser(found, fac, isRestore = false) {
       currentUser = { ...found, workingFacility: fac };
+      saveActiveSession(found, fac);
       showAllFacilitiesPatients = false;
       showArchivedPatients = false;
       document.getElementById("login-screen").style.display = "none";
@@ -5153,18 +5675,120 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       renderRxDrugSelect();
       renderStaffTable();
       renderSummary4Facilities();
-      writeAuditLog(currentUser.fullName, fac, `Đăng nhập hệ thống (${currentUser.role})`);
+      if (!isRestore) {
+        writeAuditLog(currentUser.fullName, fac, `Đăng nhập hệ thống (${currentUser.role})`);
+      }
     }
 
-    document.getElementById("btn-do-login").addEventListener("click", handleLogin);
-    document.getElementById("login-password").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); handleLogin(); }
+    async function handleLogin() {
+      hideLoginError();
+      const fac = document.getElementById("login-facility").value;
+      const user = document.getElementById("login-username").value.replace(/\s+/g, "").trim();
+      const pass = document.getElementById("login-password").value.trim();
+
+      if (!user) {
+        showLoginError("Vui lòng chọn tên cán bộ bên dưới hoặc nhập Tên đăng nhập!");
+        return;
+      }
+      if (!pass) {
+        showLoginError("Vui lòng tự nhập Mật khẩu cá nhân của bạn!");
+        document.getElementById("login-password").focus();
+        return;
+      }
+
+      const findMatchingStaff = () => Object.values(staffMap).find(
+        s => s && (s.username || "").trim().toLowerCase() === user.toLowerCase()
+      );
+
+      let found = findMatchingStaff();
+
+      // Nếu chưa đồng bộ xong danh sách cán bộ từ Cloud (mạng di động chậm), thử kéo nhanh 1 lần trước khi báo lỗi
+      if ((!found || String(found.password) !== pass) && !window.__staffCloudSynced) {
+        const loginBtn = document.getElementById("btn-do-login");
+        const origHtml = loginBtn ? loginBtn.innerHTML : "";
+        if (loginBtn) {
+          loginBtn.disabled = true;
+          loginBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang đồng bộ tài khoản...`;
+        }
+        try {
+          await Promise.race([
+            window.__firebaseAuthReady,
+            new Promise((res) => setTimeout(res, 2000))
+          ]);
+          const snap = await Promise.race([
+            db.ref(`${ROOT}/staff`).once("value"),
+            new Promise((res) => setTimeout(() => res(null), 2500))
+          ]);
+          if (snap && snap.exists && snap.exists()) {
+            staffMap = snap.val();
+            window.__staffCloudSynced = true;
+            renderQuickStaffList();
+          }
+          found = findMatchingStaff();
+        } catch (err) {
+          console.warn("Đồng bộ nhanh staff khi đăng nhập thất bại:", err);
+        } finally {
+          if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = origHtml;
+          }
+        }
+      }
+
+      if (!found) {
+        showLoginError("Không tìm thấy Tên đăng nhập này! Nếu bạn dùng bàn phím Telex trên điện thoại, hãy bấm chọn tên cán bộ ở danh sách bên dưới.");
+        return;
+      }
+      if (found.active === false) {
+        showLoginError("Tài khoản này đã bị Trưởng phòng khóa hoặc ngừng hoạt động!");
+        return;
+      }
+      if (String(found.password) !== pass) {
+        showLoginError("Sai mật khẩu cá nhân! Bấm biểu tượng con mắt ở ô mật khẩu để kiểm tra lại ký tự viết hoa/ký tự đặc biệt.");
+        return;
+      }
+
+      enterAppWithUser(found, fac, false);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleLogin();
+    });
+    document.getElementById("login-username").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const passEl = document.getElementById("login-password");
+        if (passEl && !passEl.value.trim()) passEl.focus();
+        else handleLogin();
+      }
+    });
+    document.getElementById("btn-toggle-login-pass")?.addEventListener("click", () => {
+      const passEl = document.getElementById("login-password");
+      const iconEl = document.querySelector("#btn-toggle-login-pass i");
+      if (!passEl) return;
+      const show = passEl.type === "password";
+      passEl.type = show ? "text" : "password";
+      if (iconEl) {
+        iconEl.classList.toggle("fa-eye", !show);
+        iconEl.classList.toggle("fa-eye-slash", show);
+      }
     });
 
     document.getElementById("btn-logout").addEventListener("click", () => {
       if (currentUser) writeAuditLog(currentUser.fullName, currentUser.workingFacility, "Đăng xuất khỏi hệ thống");
       currentUser = null;
-      document.getElementById("login-password").value = "";
+      clearActiveSession();
+      const passEl = document.getElementById("login-password");
+      if (passEl) {
+        passEl.value = "";
+        passEl.type = "password";
+      }
+      const iconEl = document.querySelector("#btn-toggle-login-pass i");
+      if (iconEl) {
+        iconEl.classList.add("fa-eye");
+        iconEl.classList.remove("fa-eye-slash");
+      }
       document.getElementById("app-screen").style.display = "none";
       document.getElementById("login-screen").style.display = "flex";
     });
@@ -5648,6 +6272,10 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       const prevYvVal = yvSelect.value;
       const yvfSelect = document.getElementById("yvf-patient-select");
       const prevYvfVal = yvfSelect ? yvfSelect.value : "";
+      const ypSelect = document.getElementById("yp-patient-select");
+      const prevYpVal = ypSelect ? ypSelect.value : "";
+      const yvcSelect = document.getElementById("yvc-patient-select");
+      const prevYvcVal = yvcSelect ? yvcSelect.value : "";
       const prevContVal = contSelect ? contSelect.value : "";
 
       const optionsHtml = ownActivePts.map(p => {
@@ -5656,12 +6284,21 @@ document.getElementById("view-health-records").style.display = tabName === "heal
         return `<option value="${p.id}">${p.code} - ${p.fullName} (NS: ${p.birthYear || '---'} • ${calcAge(p.birthYear)} tuổi)${tag}</option>`;
       }).join("");
 
+      const pickupPtsSorted = [...ownActivePts].sort((a, b) => (isPatientLockedAbsent(b) ? 1 : 0) - (isPatientLockedAbsent(a) ? 1 : 0));
+      const pickupOptionsHtml = pickupPtsSorted.map(p => {
+        const isAway = isPatientLockedAbsent(p);
+        const tag = isAway ? ` [ĐANG ĐI VIỆN: ${p.awayStatus.place || p.awayStatus.label}]` : "";
+        return `<option value="${p.id}">${p.code} - ${p.fullName} (${calcAge(p.birthYear)}t)${tag}</option>`;
+      }).join("");
+
       examSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       apSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       ncSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       rbSelect.innerHTML = `<option value="">-- Chọn đối tượng tại ${curFac} --</option>` + optionsHtml;
       yvSelect.innerHTML = `<option value="">-- Chọn trẻ em / đối tượng tại ${curFac} --</option>` + optionsHtml;
       if (yvfSelect) yvfSelect.innerHTML = `<option value="">-- Chọn đối tượng được thăm nuôi (tùy chọn) --</option>` + optionsHtml;
+      if (ypSelect) ypSelect.innerHTML = `<option value="">-- Chọn đối tượng rước viện tại ${curFac} --</option>` + pickupOptionsHtml;
+      if (yvcSelect) yvcSelect.innerHTML = `<option value="">-- Chọn đối tượng ra thăm nuôi (tùy chọn) --</option>` + optionsHtml;
       if (contSelect) contSelect.innerHTML = `<option value="">-- Chọn bệnh nhân tại ${curFac} để xem y lệnh nối tiếp --</option>` + optionsHtml;
 
       if (prevExamVal && ownActivePts.some(p => p.id === prevExamVal)) examSelect.value = prevExamVal;
@@ -5670,7 +6307,22 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       if (prevRbVal && ownActivePts.some(p => p.id === prevRbVal)) rbSelect.value = prevRbVal;
       if (prevYvVal && ownActivePts.some(p => p.id === prevYvVal)) yvSelect.value = prevYvVal;
       if (yvfSelect && prevYvfVal && ownActivePts.some(p => p.id === prevYvfVal)) yvfSelect.value = prevYvfVal;
+      if (ypSelect && prevYpVal && ownActivePts.some(p => p.id === prevYpVal)) ypSelect.value = prevYpVal;
+      if (yvcSelect && prevYvcVal && ownActivePts.some(p => p.id === prevYvcVal)) yvcSelect.value = prevYvcVal;
       if (contSelect && prevContVal && ownActivePts.some(p => p.id === prevContVal)) contSelect.value = prevContVal;
+
+      const awayAlertBox = document.getElementById("yp-away-alert-list");
+      if (awayAlertBox) {
+        const hospitalPts = ownActivePts.filter(p => isPatientLockedAbsent(p));
+        if (hospitalPts.length > 0) {
+          awayAlertBox.innerHTML =
+            `<strong><i class="fa-solid fa-bell"></i> Có ${hospitalPts.length} đối tượng đang chuyển viện / vắng tại ${curFac} (Chạm để chọn nhanh rước viện):</strong><div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">` +
+            hospitalPts.map(p => `<button type="button" class="btn-sm btn-danger-soft" onclick="quickPickYtccPickup('${p.id}')"><i class="fa-solid fa-ambulance"></i> ${p.fullName} — ${p.awayStatus.place || p.awayStatus.label}</button>`).join("") +
+            `</div>`;
+        } else {
+          awayAlertBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> Hiện tại ${curFac} không có đối tượng nào đang nằm viện chờ rước về (vẫn có thể lập phiếu Y lệnh rước viện / tiếp nhận bổ sung bên dưới).`;
+        }
+      }
     }
 
     document.getElementById("search-patient").addEventListener("input", renderPatientsUI);
@@ -6755,15 +7407,22 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       win.document.close();
     };
 
-    // ================= 5. Y TẾ CÔNG CỘNG, ATTP, VỆ SINH KHU Ở & TIÊM CHỦNG =================
+    // ================= 5. Y TẾ CÔNG CỘNG, ATTP, VỆ SINH KHU Ở, RƯỚC VIỆN & THĂM NUÔI =================
     document.querySelectorAll("#ytcc-subtabs .sub-tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#ytcc-subtabs .sub-tab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.ytab;
-        ["LIVING", "FOOD", "VACCINE", "SPRAY", "DISEASE"].forEach(p => {
-          document.getElementById(`ytcc-panel-${p}`).style.display = p === target ? "block" : "none";
+        ["LIVING", "FOOD", "VACCINE", "SPRAY", "DISEASE", "PICKUP", "VISIT_COUNT"].forEach(p => {
+          const panel = document.getElementById(`ytcc-panel-${p}`);
+          if (panel) panel.style.display = p === target ? "block" : "none";
         });
+        if (target === "PICKUP") {
+          const tInp = document.getElementById("yp-pickup-time");
+          if (tInp && !tInp.value) tInp.value = new Date().toLocaleString("vi-VN");
+          const escInp = document.getElementById("yp-escort");
+          if (escInp && !escInp.value && currentUser) escInp.value = currentUser.fullName;
+        }
       });
     });
 
@@ -6778,7 +7437,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       });
     });
 
-    async function saveYtccEntry(categoryLabel, targetSubject, detailText, resultStatus) {
+    async function saveYtccEntry(categoryLabel, targetSubject, detailText, resultStatus, extraFields = {}) {
       if (!currentUser) return;
       const fac = currentUser.workingFacility;
       const nowStr = new Date().toLocaleString("vi-VN");
@@ -6796,7 +7455,8 @@ document.getElementById("view-health-records").style.display = tabName === "heal
         staffName: currentUser.fullName,
         staffRole: currentUser.role,
         timestamp: nowStr,
-        dateOnly
+        dateOnly,
+        ...extraFields
       });
       await writeAuditLog(currentUser.fullName, fac, `Ghi sổ YTCC [${categoryLabel}]: ${targetSubject} (${resultStatus})`);
       showToast(`Đã lưu hồ sơ "${categoryLabel}"!`);
@@ -6896,6 +7556,133 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       document.getElementById("ytcc-disease-form").reset();
     });
 
+    // --- 5b. Y LỆNH RƯỚC VIỆN Ở TAB YTCC ---
+    window.quickPickYtccPickup = (ptId) => {
+      const sel = document.getElementById("yp-patient-select");
+      if (!sel) return;
+      sel.value = ptId;
+      sel.dispatchEvent(new Event("change"));
+    };
+
+    document.getElementById("yp-patient-select")?.addEventListener("change", (e) => {
+      const pt = patientsMap[e.target.value];
+      if (!pt) return;
+      const hospInp = document.getElementById("yp-hospital");
+      if (hospInp && pt.awayStatus && pt.awayStatus.place) {
+        hospInp.value = pt.awayStatus.place;
+      }
+      const timeInp = document.getElementById("yp-pickup-time");
+      if (timeInp && !timeInp.value) timeInp.value = new Date().toLocaleString("vi-VN");
+      const escInp = document.getElementById("yp-escort");
+      if (escInp && !escInp.value && currentUser) escInp.value = currentUser.fullName;
+    });
+
+    document.getElementById("ytcc-pickup-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const ptId = document.getElementById("yp-patient-select").value;
+      const pt = patientsMap[ptId];
+      if (!pt) {
+        alert("Vui lòng chọn đối tượng cần lập Y lệnh rước viện!");
+        return;
+      }
+      const hospital = document.getElementById("yp-hospital").value.trim();
+      const pickupTime = document.getElementById("yp-pickup-time").value.trim() || new Date().toLocaleString("vi-VN");
+      const orderDoctor = document.getElementById("yp-order-doctor").value.trim();
+      const escort = document.getElementById("yp-escort").value.trim();
+      const status = document.getElementById("yp-status").value;
+      const details = document.getElementById("yp-details").value.trim();
+
+      const targetStr = `${pt.fullName} (${calcAge(pt.birthYear)}t • ${pt.code}) — BV: ${hospital}`;
+      const detailStr =
+        `Y lệnh rước viện: ${orderDoctor} | Người đi rước: ${escort} | Thời gian: ${pickupTime}\n` +
+        `• Bàn giao & Tình trạng: ${details}`;
+
+      await saveYtccEntry("Y lệnh rước viện", targetStr, detailStr, status, {
+        patientId: pt.id,
+        patientCode: pt.code,
+        patientName: pt.fullName,
+        hospital,
+        orderDoctor,
+        escort,
+        pickupTime
+      });
+
+      // Nếu đã rước về an toàn & đối tượng đang bị khóa chuyển viện -> tự động mở khóa hồ sơ & ghi nhận lịch sử xuất viện về lại TT
+      if (status.includes("Đã rước về an toàn") && isPatientLockedAbsent(pt)) {
+        const returnRecord = {
+          action: "XUẤT VIỆN / RƯỚC VỀ LẠI TRUNG TÂM",
+          label: "ĐÃ VỀ LẠI TRUNG TÂM",
+          place: hospital || (pt.awayStatus && pt.awayStatus.place) || currentUser.workingFacility,
+          note: `${details} (Theo Y lệnh rước viện của ${orderDoctor})`,
+          time: pickupTime,
+          staff: escort || currentUser.fullName
+        };
+        const oldHistory = Array.isArray(pt.movementHistory) ? pt.movementHistory : [];
+        const updatedHistory = [...oldHistory, returnRecord];
+        const updates = {
+          awayStatus: {
+            isAway: false,
+            lastReturnedAt: pickupTime,
+            lastReturnCondition: details,
+            receivedBy: currentUser.fullName
+          },
+          movementHistory: updatedHistory
+        };
+        patientsMap[pt.id] = { ...pt, ...updates };
+        saveBackupPatients(patientsMap);
+        await db.ref(`${ROOT}/patients/${pt.id}`).update(updates);
+        renderPatientsUI();
+        renderSummary4Facilities();
+        if (typeof renderAllowance70UI === "function") renderAllowance70UI();
+      }
+
+      document.getElementById("ytcc-pickup-form").reset();
+      document.querySelectorAll('#ytcc-panel-PICKUP .tech-chip').forEach(c => c.classList.remove("selected"));
+    });
+
+    // --- 5c. TRỰC THĂM & SỐ LƯỢT ĐỐI TƯỢNG RA THĂM NUÔI ---
+    document.getElementById("btn-yvc-minus")?.addEventListener("click", () => {
+      const inp = document.getElementById("yvc-turns");
+      if (inp) inp.value = Math.max(1, (Number(inp.value) || 1) - 1);
+    });
+    document.getElementById("btn-yvc-plus")?.addEventListener("click", () => {
+      const inp = document.getElementById("yvc-turns");
+      if (inp) inp.value = (Number(inp.value) || 0) + 1;
+    });
+    document.getElementById("btn-yvc-add-pt")?.addEventListener("click", () => {
+      const sel = document.getElementById("yvc-patient-select");
+      const targetsInp = document.getElementById("yvc-targets");
+      if (!sel || !targetsInp || !sel.value) return;
+      const pt = patientsMap[sel.value];
+      if (!pt) return;
+      const entry = `${pt.fullName} (${pt.code})`;
+      const cur = targetsInp.value.trim();
+      if (!cur) targetsInp.value = entry;
+      else if (!cur.includes(pt.code)) targetsInp.value = `${cur}, ${entry}`;
+      sel.value = "";
+    });
+
+    document.getElementById("ytcc-visit-count-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const shift = document.getElementById("yvc-shift").value;
+      const visitTurns = Math.max(1, Number(document.getElementById("yvc-turns").value) || 1);
+      const targets = document.getElementById("yvc-targets").value.trim();
+      const result = document.getElementById("yvc-result").value;
+      const details = document.getElementById("yvc-details").value.trim();
+
+      const targetStr = `${shift} • ${visitTurns} lượt ĐT ra thăm nuôi (${targets})`;
+      const detailStr = `Số lượt đối tượng ra thăm nuôi: ${visitTurns} lượt\n• Ghi nhận trực thăm: ${details}`;
+      await saveYtccEntry("Trực thăm & Lượt ra thăm nuôi", targetStr, detailStr, result, {
+        shift,
+        visitTurns,
+        visitTargets: targets
+      });
+      document.getElementById("ytcc-visit-count-form").reset();
+      document.getElementById("yvc-turns").value = "1";
+      document.querySelectorAll('#ytcc-panel-VISIT_COUNT .tech-chip').forEach(c => c.classList.remove("selected"));
+    });
+
     window.deleteYtccLog = async (yId) => {
       const y = ytccLogsMap[yId];
       if (!y) return;
@@ -6916,6 +7703,29 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       const filterCat = document.getElementById("filter-ytcc-type").value;
       const keyword = (document.getElementById("search-ytcc").value || "").toLowerCase().trim();
 
+      // Cập nhật thống kê số lượt đối tượng ra thăm nuôi (Hôm nay / 7 ngày / Tháng này)
+      const visitLogs = Object.values(ytccLogsMap).filter(y => y && y.facility === curFac && y.category === "Trực thăm & Lượt ra thăm nuôi");
+      const now = new Date();
+      const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let turnsToday = 0, turnsWeek = 0, turnsMonth = 0;
+      visitLogs.forEach(v => {
+        const t = Number(v.visitTurns) || 1;
+        const m = String(v.dateOnly || v.timestamp || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (m) {
+          const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          const diffDays = Math.floor((todayZero - d) / 86400000);
+          if (diffDays === 0) turnsToday += t;
+          if (diffDays >= 0 && diffDays <= 6) turnsWeek += t;
+          if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) turnsMonth += t;
+        }
+      });
+      const elToday = document.getElementById("yvc-stat-today");
+      const elWeek = document.getElementById("yvc-stat-week");
+      const elMonth = document.getElementById("yvc-stat-month");
+      if (elToday) elToday.textContent = `${turnsToday} lượt`;
+      if (elWeek) elWeek.textContent = `${turnsWeek} lượt`;
+      if (elMonth) elMonth.textContent = `${turnsMonth} lượt`;
+
       const list = Object.values(ytccLogsMap).filter(y => {
         if (!y || y.facility !== curFac) return false;
         const matchCat = filterCat === "ALL" || y.category === filterCat;
@@ -6928,10 +7738,11 @@ document.getElementById("view-health-records").style.display = tabName === "heal
       tbody.innerHTML = list.map(y => {
         const isWarn = (y.result || "").includes("Không đạt") || (y.result || "").includes("Cần") || (y.result || "").includes("Hoãn");
         const canDel = canModifyRecord(y, ["staffName"]);
+        const turnsBadge = y.visitTurns ? `<span class="stock-ok" style="margin-left:4px;">${y.visitTurns} lượt ra thăm</span>` : "";
         return `
           <tr>
             <td><small>${y.timestamp}</small></td>
-            <td><span class="role-badge role-ytcc">${y.category}</span></td>
+            <td><span class="role-badge role-ytcc">${y.category}</span>${turnsBadge}</td>
             <td><strong>${y.target}</strong></td>
             <td style="white-space:pre-line;"><small>${y.details}</small><br><span class="${isWarn ? 'stock-out' : 'stock-ok'}" style="margin-top:3px;">${y.result}</span></td>
             <td><strong>${y.staffName}</strong><br><small>${y.staffRole}</small></td>
@@ -6941,7 +7752,7 @@ document.getElementById("view-health-records").style.display = tabName === "heal
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">Chưa có nhật ký YTCC / ATTP / Tiêm chủng nào tại cơ sở này.</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">Chưa có nhật ký YTCC / ATTP / Rước viện / Thăm nuôi nào tại cơ sở này.</td></tr>`;
     }
 
     document.getElementById("filter-ytcc-type").addEventListener("change", renderYtccHistoryUI);
@@ -7365,6 +8176,7 @@ function formatShiftHandoverZaloText(sh) {
         <div class="pre">${sh.childrenCases || '- Ổn định'}</div>
         <div style="margin-left:12px; font-weight:bold;">2. Nhóm Người lớn / Cao tuổi / Tâm thần:</div>
         <div class="pre">${sh.adultCases || '- Ổn định'}</div>
+
         <div class="sec">IV. Thủ thuật điều dưỡng & Kiểm thực 3 bước (ATTP):</div>
         <div class="pre">${sh.nursingTasks || '- Thực hiện đầy đủ y lệnh trong ca.'}</div>
         <div class="pre">${sh.foodHandover || '- Đảm bảo an toàn thực phẩm.'}</div>
@@ -7996,7 +8808,6 @@ function formatShiftHandoverZaloText(sh) {
       document.getElementById("imp-min").value = "20";
       showToast(`Đã nhập ${qty} ${unit} "${name}" vào ${WH_NAMES[targetWh]}!`);
     });
-
     document.getElementById("distribute-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
@@ -10453,6 +11264,19 @@ function escapeHtmlSafe(str) {
         }
       });
     };
+    function restoreSavedSessionIfAny() {
+      try {
+        if (currentUser) return;
+        const savedRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!savedRaw) return;
+        const saved = JSON.parse(savedRaw);
+        const restored = saved && (staffMap[saved.userId] || Object.values(staffMap).find(s => s && s.username === saved.username));
+        if (restored && restored.active !== false) {
+          enterAppWithUser(restored, saved.workingFacility || restored.facility || "Trụ sở chính", true);
+        }
+      } catch (_) {}
+    }
+    setTimeout(restoreSavedSessionIfAny, 0);
 </script>
 <script>
 (function initCentralWarehouseAndOutOfTenderModule() {
@@ -12430,11 +13254,16 @@ function escapeHtmlSafe(str) {
     refreshAllP4Views();
   });
 
-  // Tự động nhận diện ngay khi cán bộ đăng nhập hoặc bấm sang Tab Dược
-  setInterval(() => {
+  // Tự động nhận diện ngay khi cán bộ đăng nhập hoặc đổi ca cơ sở
+  const p4SyncTimer = setInterval(() => {
     const u = getActiveUser();
-    if (u && !window.__p4UserSynced) {
-      window.__p4UserSynced = true;
+    if (!u) {
+      window.__p4LastKey = "";
+      return;
+    }
+    const key = `${u.id}_${u.workingFacility || u.facility || ""}`;
+    if (window.__p4LastKey !== key) {
+      window.__p4LastKey = key;
       const uFac = normalizeFacCode(u.workingFacility || u.facility);
       if (!isLeaderOrTotalPharm() && ["TSC", "CS1", "CS2", "CS3"].includes(uFac)) {
         activeFac = uFac;
@@ -12442,9 +13271,275 @@ function escapeHtmlSafe(str) {
       }
       refreshAllP4Views();
     }
-  }, 800);
+  }, 1000);
+})();
+</script>
+
+<script>
+(function initIPhone11MobileExperience() {
+  const isMobileScreen = () => window.innerWidth <= 1024;
+
+  // 1. Tạo thanh Bottom Dock 5 nút + Ngăn kéo Menu Đầy đủ (11 module) cho iPhone 11 / Mobile
+  const appScreen = document.getElementById("app-screen");
+  if (appScreen && !document.getElementById("ios-bottom-dock")) {
+    const dock = document.createElement("nav");
+    dock.id = "ios-bottom-dock";
+    dock.innerHTML = `
+      <button type="button" class="ios-dock-btn active" data-dock-tab="exam"><i class="fa-solid fa-stethoscope"></i><span>Khám EMR</span></button>
+      <button type="button" class="ios-dock-btn" data-dock-tab="nursing-orders"><i class="fa-solid fa-user-nurse"></i><span>Điều dưỡng</span></button>
+      <button type="button" class="ios-dock-btn" data-dock-tab="shift-handover"><i class="fa-solid fa-clipboard-list"></i><span>Giao ban</span></button>
+      <button type="button" class="ios-dock-btn" data-dock-tab="ytcc"><i class="fa-solid fa-shield-virus"></i><span>YTCC</span></button>
+      <button type="button" class="ios-dock-btn" id="btn-ios-open-drawer"><i class="fa-solid fa-grid-2 fa-border-all"></i><span>Menu (11)</span></button>
+    `;
+    appScreen.appendChild(dock);
+
+    const drawerBackdrop = document.createElement("div");
+    drawerBackdrop.id = "ios-drawer-backdrop";
+    drawerBackdrop.innerHTML = `
+      <div id="ios-drawer-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1.5px solid #e2e8f0;">
+          <strong style="font-size:14.5px; color:#0369a1;"><i class="fa-solid fa-mobile-screen-button"></i> Tất Cả Nghiệp Vụ (Chế độ Điện Thoại)</strong>
+          <button type="button" id="btn-ios-close-drawer" class="btn-sm btn-outline"><i class="fa-solid fa-xmark"></i> Đóng</button>
+        </div>
+        <div class="ios-drawer-grid">
+          <button type="button" class="ios-drawer-item active" data-drawer-tab="exam"><i class="fa-solid fa-stethoscope"></i><span>Khám &amp; EMR</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="nursing-orders"><i class="fa-solid fa-user-nurse"></i><span>Chăm sóc ĐD</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="rehab"><i class="fa-solid fa-person-walking-with-cane"></i><span>VLTL - PHCN</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="ytcc"><i class="fa-solid fa-shield-virus"></i><span>YTCC &amp; ATTP</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="ytcc" data-ytab-jump="PICKUP"><i class="fa-solid fa-truck-medical"></i><span>Y lệnh Rước viện</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="ytcc" data-ytab-jump="VISIT_COUNT"><i class="fa-solid fa-people-group"></i><span>Trực thăm nuôi</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="shift-handover"><i class="fa-solid fa-clipboard-list"></i><span>Giao ban 24/24</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="approvals"><i class="fa-solid fa-file-signature"></i><span>Trình ký 3 cấp</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="central-pharmacy"><i class="fa-solid fa-warehouse"></i><span>Kho Tổng (XNT)</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="pharmacy"><i class="fa-solid fa-pills"></i><span>Kho Dược 4 CS</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="allowance-70"><i class="fa-solid fa-chart-pie"></i><span>Phụ cấp 70%</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="health-records"><i class="fa-solid fa-book-medical"></i><span>Hồ sơ SK 4 CS</span></button>
+          <button type="button" class="ios-drawer-item" data-drawer-tab="staff"><i class="fa-solid fa-users-gear"></i><span>Nhân sự &amp; Quyền</span></button>
+        </div>
+        <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:#f0f9ff; border:1px solid #bae6fd; font-size:12px; color:#0369a1;">
+          <i class="fa-brands fa-apple"></i> <strong>Mẹo iPhone 11:</strong> Mở bằng Safari → bấm nút <strong>Chia sẻ (↑)</strong> → <strong>Thêm vào MH chính</strong> để chạy toàn màn hình như App riêng, không bị kẹt PC.
+        </div>
+      </div>
+    `;
+    appScreen.appendChild(drawerBackdrop);
+
+    const closeDrawer = () => drawerBackdrop.classList.remove("open");
+    document.getElementById("btn-ios-open-drawer")?.addEventListener("click", () => drawerBackdrop.classList.add("open"));
+    document.getElementById("btn-ios-close-drawer")?.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) closeDrawer(); });
+
+    dock.querySelectorAll(".ios-dock-btn[data-dock-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        closeDrawer();
+        if (typeof window.switchMainTab === "function") window.switchMainTab(btn.dataset.dockTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    drawerBackdrop.querySelectorAll(".ios-drawer-item[data-drawer-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        closeDrawer();
+        const tab = btn.dataset.drawerTab;
+        if (typeof window.switchMainTab === "function") window.switchMainTab(tab);
+        const yJump = btn.dataset.ytabJump;
+        if (yJump) {
+          const ySub = document.querySelector(`#ytcc-subtabs .sub-tab[data-ytab="${yJump}"]`);
+          ySub?.click();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  // 2. Nới lỏng chuẩn file Excel trong iOS Files App để iPhone chọn được file .xlsx dễ dàng
+  document.querySelectorAll('input[type="file"][accept*=".xlsx"]').forEach(inp => {
+    inp.setAttribute("accept", ".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel");
+  });
+
+  // 3. Chống khựng bàn phím Telex tiếng Việt trên iOS khi gõ ô tìm kiếm
+  [
+    "quick-search-input", "search-patient", "search-exam-history",
+    "search-nc-history", "search-rehab-history", "search-ytcc",
+    "search-staff", "hr-search-input", "ktt-search-input",
+    "p4-in-search", "p4-out-search", "p4-log-search", "al-search-name"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let composing = false;
+    let replaying = false;
+    el.addEventListener("compositionstart", () => { composing = true; });
+    el.addEventListener("compositionend", () => {
+      composing = false;
+      setTimeout(() => {
+        replaying = true;
+        try { el.dispatchEvent(new Event("input", { bubbles: true })); } finally { replaying = false; }
+      }, 0);
+    });
+    el.addEventListener("input", (e) => {
+      if (composing && !replaying) e.stopImmediatePropagation();
+    }, true);
+  });
+
+  // 4. Lazy Render theo Tab đang mở + Giới hạn 40 dòng đầu trên Mobile để iPhone 11 mượt 60fps
+  const VIEW_TAB_RENDERERS = [
+    { tab: "exam", viewId: "view-exam", fns: ["renderPatientsUI", "renderExamsHistory"] },
+    { tab: "nursing-orders", viewId: "view-nursing-orders", fns: ["renderNurseOrdersUI", "renderContinuousPatientOrdersUI", "renderNursingCareHistoryUI"] },
+    { tab: "rehab", viewId: "view-rehab", fns: ["renderRehabHistoryUI"] },
+    { tab: "ytcc", viewId: "view-ytcc", fns: ["renderYtccHistoryUI"] },
+    { tab: "shift-handover", viewId: "view-shift-handover", fns: ["renderShiftHandoverUI"] },
+    { tab: "approvals", viewId: "view-approvals", fns: ["renderApprovalsUI"] },
+    { tab: "pharmacy", viewId: "view-pharmacy", fns: ["renderInventoryUI", "renderInventoryLogsAndRecallsUI", "renderDrugReportUI"] },
+    { tab: "allowance-70", viewId: "view-allowance-70", fns: ["renderAllowance70UI", "renderAdminAttendanceUI"] },
+    { tab: "staff", viewId: "view-staff", fns: ["renderStaffTable"] },
+    { tab: "health-records", viewId: "view-health-records", fns: ["renderHealthRecordsDirectoryUI"] }
+  ];
+
+  const dirtyTabs = new Set();
+  const originalRenderFns = {};
+
+  const PAGED_TBODIES = [
+    { tbodyId: "patient-table-body", searchId: "search-patient", limit: 35 },
+    { tbodyId: "exam-history-body", searchId: "search-exam-history", limit: 30 },
+    { tbodyId: "hr-facility-table-body", searchId: "hr-search-input", limit: 40 },
+    { tbodyId: "ktt-xnt-tbody", searchId: "ktt-search-input", limit: 40 },
+    { tbodyId: "p4-in-tbody", searchId: "p4-in-search", limit: 40 },
+    { tbodyId: "p4-out-tbody", searchId: "p4-out-search", limit: 40 }
+  ];
+
+  function applyMobileRowCap({ tbodyId, searchId, limit }) {
+    if (!isMobileScreen()) return;
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+
+    const searchVal = (document.getElementById(searchId)?.value || "").trim();
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const tableEl = tbody.closest("table");
+    const wrapEl = tableEl ? tableEl.parentElement : null;
+
+    let moreWrap = wrapEl ? wrapEl.querySelector(`.mob-load-more-wrap[data-for="${tbodyId}"]`) : null;
+
+    if (searchVal.length > 0 || rows.length <= limit) {
+      rows.forEach(r => r.classList.remove("mob-row-hidden"));
+      if (moreWrap) moreWrap.remove();
+      return;
+    }
+
+    const visibleCap = Number(tbody.dataset.mobCap || limit);
+    rows.forEach((tr, idx) => {
+      if (idx >= visibleCap) tr.classList.add("mob-row-hidden");
+      else tr.classList.remove("mob-row-hidden");
+    });
+
+    if (wrapEl) {
+      if (!moreWrap) {
+        moreWrap = document.createElement("div");
+        moreWrap.className = "mob-load-more-wrap";
+        moreWrap.dataset.for = tbodyId;
+        wrapEl.appendChild(moreWrap);
+      }
+      const remaining = rows.length - visibleCap;
+      if (remaining > 0) {
+        moreWrap.style.display = "flex";
+        moreWrap.innerHTML = `<button type="button" class="btn-sm btn-outline"><i class="fa-solid fa-angles-down"></i> Xem thêm (${Math.min(40, remaining)} / còn ${remaining} dòng)</button>`;
+        moreWrap.querySelector("button").onclick = () => {
+          tbody.dataset.mobCap = String(visibleCap + 40);
+          applyMobileRowCap({ tbodyId, searchId, limit });
+        };
+      } else {
+        moreWrap.remove();
+      }
+    }
+  }
+
+  PAGED_TBODIES.forEach(cfg => {
+    const tbody = document.getElementById(cfg.tbodyId);
+    if (!tbody) return;
+    let rafPending = false;
+    const obs = new MutationObserver(() => {
+      if (!isMobileScreen() || rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        applyMobileRowCap(cfg);
+      });
+    });
+    obs.observe(tbody, { childList: true });
+  });
+
+  VIEW_TAB_RENDERERS.forEach(({ tab, viewId, fns }) => {
+    fns.forEach(fnName => {
+      if (typeof window[fnName] !== "function") return;
+      originalRenderFns[fnName] = window[fnName];
+      window[fnName] = function(...args) {
+        const viewEl = document.getElementById(viewId);
+        const appVisible = appScreen && appScreen.style.display !== "none";
+        const isViewVisible = viewEl && viewEl.style.display !== "none";
+        if (!isMobileScreen() || (appVisible && isViewVisible)) {
+          return originalRenderFns[fnName].apply(this, args);
+        }
+        dirtyTabs.add(tab);
+      };
+    });
+  });
+
+  const prevSwitchTab = window.switchMainTab;
+  window.switchMainTab = function(tabName) {
+    if (typeof prevSwitchTab === "function") prevSwitchTab(tabName);
+
+    document.querySelectorAll("#ios-bottom-dock .ios-dock-btn[data-dock-tab]").forEach(b => {
+      b.classList.toggle("active", b.dataset.dockTab === tabName);
+    });
+    document.querySelectorAll("#ios-drawer-backdrop .ios-drawer-item[data-drawer-tab]").forEach(b => {
+      b.classList.toggle("active", b.dataset.drawerTab === tabName && !b.dataset.ytabJump);
+    });
+
+    if (isMobileScreen()) {
+      const mobPill = document.querySelector(`#mobile-nav-bar .mobile-nav-pill[data-tab="${tabName}"]`);
+      mobPill?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    if (dirtyTabs.has(tabName)) {
+      dirtyTabs.delete(tabName);
+      const entry = VIEW_TAB_RENDERERS.find(v => v.tab === tabName);
+      if (entry) {
+        requestAnimationFrame(() => {
+          entry.fns.forEach(fnName => {
+            if (typeof originalRenderFns[fnName] === "function") {
+              try { originalRenderFns[fnName](); } catch (e) { console.warn(fnName, e); }
+            }
+          });
+        });
+      }
+    }
+  };
+
+  // 5. Fallback In ấn khi Safari iPhone chặn popup window.open()
+  const origWinOpen = window.open;
+  window.open = function(url, target, features) {
+    const win = origWinOpen.call(window, url, target, features);
+    if (win) return win;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    document.body.appendChild(iframe);
+    return {
+      document: {
+        write: (html) => {
+          iframe.contentWindow.document.open();
+          iframe.contentWindow.document.write(html);
+        },
+        close: () => {
+          iframe.contentWindow.document.close();
+          setTimeout(() => {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+            setTimeout(() => iframe.remove(), 4000);
+          }, 350);
+        }
+      }
+    };
+  };
 })();
 </script>
 </body>
 </html>
-
